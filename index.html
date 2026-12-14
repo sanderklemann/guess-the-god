@@ -19,7 +19,7 @@
 <style>
 :root{color-scheme:light dark;
 --bg:light-dark(#efebe0,#24242c);--ink:light-dark(#353541,#efebe0);--beige:light-dark(#e3d9c7,#353541);--sand:light-dark(#b2a291,#8b7c6d);
---taupe:light-dark(#8b7c6d,#b2a291);--soft:light-dark(#5e544a,#e3d9c7);--card:light-dark(#f7f4ec,#2d2d37);
+--taupe:light-dark(#8b7c6d,#b2a291);--sel:light-dark(#e3d9c7,#4d4d5c);--soft:light-dark(#5e544a,#e3d9c7);--card:light-dark(#f7f4ec,#2d2d37);
 --line:light-dark(#35354126,#efebe026);--ok:light-dark(#4f6b3a,#a9c48f);--bad:light-dark(#9a3b2e,#e79a8a);--okbg:light-dark(#4f6b3a22,#a9c48f2e);--badbg:light-dark(#9a3b2e1f,#e79a8a2e);
 --mea:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='30' height='30'%3E%3Cpath d='M0 1.5H30M0 28.5H30M0 23H30M24 23V7H7V18H18V12H13' fill='none' stroke='%23000' stroke-width='2.4'/%3E%3C/svg%3E")}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
@@ -58,7 +58,7 @@ legend{margin-bottom:8px;padding:0;font-size:19px;color:var(--ink)}
 .opts label{position:relative}
 .opts input{position:absolute;opacity:0;inset:0}
 .opts span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:1.5px solid var(--sand);border-radius:2px;cursor:pointer;background:transparent;font-weight:500}
-.opts input:checked+span{background:var(--beige);color:var(--ink);border-color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink)}
+.opts input:checked+span{background:var(--sel);color:var(--ink);border-color:var(--ink);font-weight:700;box-shadow:inset 0 0 0 1px var(--ink)}
 .opts input:focus-visible+span{outline:3px solid var(--taupe);outline-offset:2px}
 .opts small{font-size:14px;opacity:.75}
 .hint{margin:6px 0 0;font-size:14px;color:var(--soft)}
@@ -153,8 +153,14 @@ details.all h4{margin:12px 0 6px;font-size:16px}
 .note{font-size:14px;color:var(--soft);margin:12px 0 0}
 footer{padding-block:18px 28px;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
-@media(max-width:760px){body::after{display:none}}
+@media(max-width:1000px){body::after{display:none}}
 </style>
+<script>
+/* Dark from 19:00 to 07:00 local time, light otherwise; checked every minute. */
+(function(){function t(){var h=new Date().getHours(),d=h>=19||h<7,r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#24242c":"#efebe0")}
+t();setInterval(t,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)t()})})();
+</script>
 </head>
 <body>
 <div class="mea"></div>
