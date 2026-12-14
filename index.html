@@ -1,0 +1,601 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Guess the god</title>
+<meta name="claude:search" content="A card game for testing knowledge of Greek mythology: gods, titans, heroes, monsters, nymphs and mortals. Each card shows a name to describe or a description to name, answered by self-check or multiple choice, with ancient sources on every card. Styled like black-figure pottery with a meander border; keeps score, seen cards, past games and most-missed figures. A flashcard quiz or trivia deck.">
+<meta name="theme-color" content="#17100b">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Guess the god">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#c9652d,#4b200f);--ink:light-dark(#1b120c,#f6e8d2);--soft:light-dark(#3a2316,#e7cfb0);
+--glaze:#17100b;--clay:#e48a4e;--cream:#f6e8d2;--paper:light-dark(#f6e8d2,#2a1b13);--pink:light-dark(#1b120c,#f6e8d2);
+--line:light-dark(#1b120c33,#f6e8d233);--ok:light-dark(#2f5f23,#9ccc86);--bad:light-dark(#9a1f12,#ff9e86);--okg:#9ccc86;--badg:#ff9e86}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:17px/1.55 "Alegreya Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3,.nm{font-family:Cinzel,Georgia,serif;line-height:1.05;margin:0}
+button,input{font:inherit}
+.band{padding-left:max(4vw,16px,env(safe-area-inset-left,0px));padding-right:max(4vw,16px,env(safe-area-inset-right,0px))}
+body>.mea:first-child{border-top:env(safe-area-inset-top,0px) solid var(--glaze);height:calc(26px + env(safe-area-inset-top,0px));background-position:0 100%}
+footer{padding-bottom:max(28px,env(safe-area-inset-bottom,0px))!important}
+.mea{height:26px;background:var(--glaze) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='26' height='26'%3E%3Cpath d='M0 21H26M21 21V5H6V16H16V10H11' fill='none' stroke='%23e48a4e' stroke-width='3'/%3E%3C/svg%3E") repeat-x 0 0/26px 26px}
+header{display:flex;align-items:center;gap:20px;padding-block:22px 18px}
+header svg{width:56px;flex:none}
+header h1{font-size:clamp(32px,5vw,50px);color:var(--glaze)}
+:root[data-theme=dark] header h1{color:var(--cream)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) header h1{color:var(--cream)}}
+header p{margin:6px 0 0;color:var(--soft)}
+main{display:grid;gap:28px;padding-block:28px 40px;max-width:1240px;margin:auto}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 350px;align-items:start}}
+.view[hidden]{display:none}
+/* setup */
+.panel{background:var(--paper);color:var(--pink);border-radius:14px;padding:clamp(18px,3vw,30px)}
+.panel h2{font-size:30px;margin-bottom:14px}
+fieldset{border:0;padding:0;margin:0 0 18px}
+legend{font-weight:700;margin-bottom:8px;padding:0}
+.opts{display:flex;flex-wrap:wrap;gap:8px}
+.opts label{position:relative}
+.opts input{position:absolute;opacity:0;inset:0}
+.opts span{display:inline-flex;align-items:center;gap:6px;min-height:44px;padding:8px 14px;border:2px solid var(--glaze);border-radius:999px;cursor:pointer;background:transparent}
+:root[data-theme=dark] .opts span{border-color:var(--cream)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .opts span{border-color:var(--cream)}}
+.opts input:checked+span{background:var(--glaze);color:var(--clay);border-color:var(--glaze)}
+.opts input:focus-visible+span{outline:3px solid var(--clay);outline-offset:2px}
+.opts small{font-size:14px;opacity:.75}
+.info{color:var(--soft);margin:4px 0 18px;font-size:16px}
+.panel .info{color:inherit;opacity:.8}
+.btns{display:flex;flex-wrap:wrap;gap:10px}
+.b{min-height:46px;padding:10px 20px;border-radius:10px;border:2px solid var(--glaze);background:var(--glaze);color:var(--cream);cursor:pointer;font-weight:700}
+.b:hover{color:var(--clay)}
+.b.alt{background:transparent;color:inherit}
+:root[data-theme=dark] .b.alt{border-color:var(--cream)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .b.alt{border-color:var(--cream)}}
+.b:focus-visible,.choice:focus-visible{outline:3px solid var(--cream);outline-offset:2px}
+.b[disabled]{opacity:.4;cursor:default}
+/* play */
+.bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:14px;font-weight:500}
+.bar b{font-size:20px}
+.bar .end{margin-left:auto}
+.lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.scene{perspective:1600px;max-width:640px;margin:0 auto}
+.card{display:grid;transition:transform .6s;transform-style:preserve-3d}
+.card.flip{transform:rotateY(180deg)}
+.face{grid-area:1/1;backface-visibility:hidden;-webkit-backface-visibility:hidden;border-radius:16px;padding:44px clamp(20px,4vw,40px);min-height:380px;display:flex;flex-direction:column;justify-content:center;gap:14px;position:relative;box-shadow:0 14px 30px #0004}
+.front{background:var(--glaze);color:var(--cream)}
+.front::before,.front::after{content:"";position:absolute;left:16px;right:16px;height:22px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='22' height='22'%3E%3Cpath d='M0 18H22M18 18V4H5V14H14V9H10' fill='none' stroke='%23e48a4e' stroke-width='2.5'/%3E%3C/svg%3E") repeat-x 0 0/22px 22px}
+.front::before{top:12px}.front::after{bottom:12px;transform:scaleY(-1)}
+.back{background:var(--paper);color:var(--pink);transform:rotateY(180deg);border:3px solid var(--glaze)}
+.cat{font-size:15px;font-weight:700;color:var(--clay)}
+.back .cat{color:inherit;opacity:.7}
+.front .nm{font-size:clamp(34px,6vw,52px);color:var(--clay);text-align:center}
+.back .nm{font-size:clamp(28px,4.5vw,40px)}
+.front .cat,.front .q{text-align:center}
+.q{font-style:italic;opacity:.8;margin:0}
+.dsc{margin:0;font-size:19px}
+.fact{margin:0;padding:12px 14px;border-left:4px solid var(--clay);background:light-dark(#e9d3b3,#3a271b)}
+.fact b{display:block;font-size:15px}
+.src{margin:0;font-size:14px;opacity:.85}
+.ans{max-width:640px;margin:18px auto 0;display:grid;gap:10px}
+.choice{text-align:left;min-height:48px;padding:12px 16px;border-radius:10px;border:2px solid var(--glaze);background:var(--paper);color:var(--pink);cursor:pointer;line-height:1.35}
+.choice .k{font-weight:700;margin-right:8px}
+.choice.ok{border-color:var(--ok);box-shadow:inset 0 0 0 2px var(--ok)}
+.choice.no{border-color:var(--bad);box-shadow:inset 0 0 0 2px var(--bad);opacity:.85}
+.choice[disabled]{cursor:default}
+.verdict{font-weight:700;font-size:19px;text-align:center;margin:0}
+.verdict.ok{color:var(--glaze)}.verdict.no{color:var(--glaze)}
+.keys{font-size:14px;opacity:.75;text-align:center;margin:6px 0 0}
+/* end */
+.big{font-family:Cinzel,Georgia,serif;font-size:clamp(44px,8vw,72px);line-height:1;margin:6px 0}
+.mlist{list-style:none;padding:0;margin:10px 0 20px;display:grid;gap:8px}
+.mlist li{padding:8px 0;border-top:1px solid var(--line)}
+/* side */
+aside{background:var(--glaze);color:var(--cream);border-radius:14px;padding:22px}
+aside h3{font-size:20px;color:var(--clay);margin:22px 0 10px}
+aside h3:first-child{margin-top:0}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats b{display:block;font-family:Cinzel,Georgia,serif;font-size:26px;color:var(--cream)}
+.stats span{font-size:14px;opacity:.8}
+.row{display:grid;grid-template-columns:10em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:15px;margin:5px 0}
+.row .n{text-align:right;opacity:.85}
+.track{height:10px;background:#ffffff1f;border-radius:5px;overflow:hidden}
+.track i{display:block;height:100%;background:var(--clay)}
+.miss{list-style:none;margin:0;padding:0;font-size:15px}
+.miss li{display:flex;justify-content:space-between;gap:10px;padding:5px 0;border-top:1px solid #ffffff1a}
+.miss li span:last-child{color:var(--badg);white-space:nowrap}
+details.g{border-top:1px solid #ffffff1a;font-size:15px}
+details.g summary{cursor:pointer;padding:8px 0;display:flex;justify-content:space-between;gap:10px;list-style:none}
+details.g summary::-webkit-details-marker{display:none}
+details.g summary b{white-space:nowrap}
+details.g p{margin:0 0 10px;opacity:.85}
+.empty{opacity:.7;font-size:15px;margin:0}
+.resets{display:flex;flex-wrap:wrap;gap:8px;margin-top:22px}
+.resets button{background:none;border:1px solid #f6e8d266;color:var(--cream);border-radius:8px;min-height:44px;padding:6px 12px;cursor:pointer;font-size:15px}
+.resets button.arm{border-color:var(--badg);color:var(--badg)}
+.note{font-size:14px;opacity:.7;margin:12px 0 0}
+footer{padding-block:18px 28px;font-size:14px;color:var(--soft)}
+@media(prefers-reduced-motion:reduce){.card{transition:none}}
+</style>
+</head>
+<body>
+<div class="mea"></div>
+<header class="band">
+<svg viewBox="0 0 100 160" aria-hidden="true"><path d="M36 6h28v7h-4c0 9 2 15 8 21 17 14 26 32 26 54 0 27-15 45-32 53l3 11H35l3-11C21 133 6 115 6 88c0-22 9-40 26-54 6-6 8-12 8-21h-4z" fill="#17100b"/><path d="M33 22C14 20 10 42 24 54M67 22c19-2 23 20 9 32" fill="none" stroke="#17100b" stroke-width="6"/><path d="M14 70h72M10 110h80" stroke="#e48a4e" stroke-width="3"/><path d="M18 78h64M14 102h72" stroke="#e48a4e" stroke-width="1.5"/></svg>
+<div><h1>Guess the god</h1><p id="sub">Greek mythology cards, drawn from Homer, Hesiod, Apollodorus, Ovid and the tragedians.</p></div>
+</header>
+<main class="band">
+<section>
+ <div id="setup" class="view panel">
+  <h2>New game</h2>
+  <fieldset><legend>Categories</legend><div class="opts" id="fCats"></div></fieldset>
+  <fieldset><legend>What do you see on the card?</legend><div class="opts">
+   <label><input type="radio" name="dir" value="mix" id="dMix"><span>Mixed, random per card</span></label>
+   <label><input type="radio" name="dir" value="n" id="dN"><span>Name → you give the description</span></label>
+   <label><input type="radio" name="dir" value="d" id="dD"><span>Description → you give the name</span></label></div></fieldset>
+  <fieldset><legend>How do you answer?</legend><div class="opts">
+   <label><input type="radio" name="ans" value="self" id="aSelf"><span>Self-check after reveal</span></label>
+   <label><input type="radio" name="ans" value="mc" id="aMc"><span>Multiple choice</span></label></div></fieldset>
+  <fieldset><legend>Which cards?</legend><div class="opts">
+   <label><input type="radio" name="pool" value="unseen" id="pU"><span>Unseen first</span></label>
+   <label><input type="radio" name="pool" value="all" id="pA"><span>All cards</span></label>
+   <label><input type="radio" name="pool" value="miss" id="pM"><span>My mistakes</span></label></div></fieldset>
+  <fieldset><legend>Number of cards</legend><div class="opts">
+   <label><input type="radio" name="len" value="10" id="l10"><span>10</span></label>
+   <label><input type="radio" name="len" value="25" id="l25"><span>25</span></label>
+   <label><input type="radio" name="len" value="50" id="l50"><span>50</span></label>
+   <label><input type="radio" name="len" value="0" id="l0"><span>All</span></label></div></fieldset>
+  <p class="info" id="avail"></p>
+  <div class="btns"><button class="b" id="start">Start game</button><button class="b alt" id="resume" hidden>Resume game</button></div>
+ </div>
+ <div id="play" class="view" hidden>
+  <div class="bar"><span id="pos"></span><span>Score <b id="sc"></b></span><span>Streak <b id="stk"></b></span><button class="lnk end" id="quit">End game</button></div>
+  <div class="scene"><div class="card" id="card"><div class="face front" id="fr"></div><div class="face back" id="bk"></div></div></div>
+  <div class="ans" id="ans"></div>
+ </div>
+ <div id="end" class="view panel" hidden>
+  <h2>Game over</h2>
+  <p class="big" id="eScore"></p>
+  <p class="info" id="eInfo"></p>
+  <div id="eMiss"></div>
+  <div class="btns"><button class="b" id="again">New game</button><button class="b alt" id="practice">Practise these mistakes</button></div>
+ </div>
+</section>
+<aside>
+ <h3>Your record</h3>
+ <div class="stats"><div><b id="tA">0</b><span>answered</span></div><div><b id="tP">–</b><span>correct</span></div><div><b id="tB">0</b><span>best streak</span></div></div>
+ <h3>Cards seen</h3>
+ <div id="prog"></div>
+ <h3>Most missed</h3>
+ <ul class="miss" id="most"></ul>
+ <h3>Past games</h3>
+ <div id="hist"></div>
+ <div class="resets"><button id="rSeen">Reset seen cards</button><button id="rAll">Erase all history</button></div>
+ <p class="note" id="sync">Saved on this device.</p>
+</aside>
+</main>
+<div class="mea"></div>
+<footer class="band">Descriptions are written in own words. Facts are included only where an ancient source or standard reference supports them; sources are shown on the back of each card.</footer>
+<script>
+const D=[
+// ---------- GODS ----------
+["god","Zeus","King of the gods and ruler of the sky, wielder of the thunderbolt. Youngest son of Cronus and Rhea, he led the Olympians to victory over the Titans and divided the world with his brothers.","Rhea saved him at birth by handing Cronus a stone wrapped in swaddling clothes, which Cronus swallowed in his place.","Hesiod, Theogony 453–506"],
+["god","Hera","Queen of the gods, both sister and wife of Zeus, goddess of marriage and of women. She relentlessly pursues her husband's lovers and their children.","In the Iliad she borrows Aphrodite's embroidered strap of desire to seduce Zeus and lull him to sleep, so that the Greeks can gain ground at Troy.","Homer, Iliad 14.153–353; Hesiod, Theogony 921–923"],
+["god","Poseidon","God of the sea, of earthquakes and of horses, carrying a trident. Brother of Zeus; he received the sea when the brothers drew lots for the world.","He contested Attica with Athena: he struck a salt spring from the Acropolis, she planted an olive tree, and she was judged the winner.","Homer, Iliad 15.187–193; Apollodorus 3.14.1; Herodotus 8.55"],
+["god","Demeter","Goddess of grain and the harvest. When her daughter was carried off to the underworld, she wandered the earth in grief and let nothing grow.","During her search, disguised as an old woman at Eleusis, she nursed the infant Demophon and secretly held him in the fire each night to make him immortal, until his mother caught her.","Homeric Hymn to Demeter 231–255"],
+["god","Hestia","Goddess of the hearth and the household fire. Firstborn child of Cronus and Rhea: the first to be swallowed and the last to be released.","She refused marriage to both Poseidon and Apollo and swore to remain a virgin; the hymn names her as one of three goddesses that Aphrodite cannot sway.","Homeric Hymn to Aphrodite 21–32; Hesiod, Theogony 453–454, 495–497"],
+["god","Athena","Goddess of wisdom, crafts and strategic warfare, who sprang fully armed from her father's head. Protector of Odysseus and patron of a great city.","Her mother was Metis, whom Zeus swallowed while she was pregnant, to prevent the birth of a son who would overthrow him.","Hesiod, Theogony 886–900, 924–926"],
+["god","Apollo","God of prophecy, music, archery and healing, whose chief oracle stood at Delphi. Twin brother of Artemis, son of Zeus and Leto.","As punishment for killing the Cyclopes, Zeus made him serve a mortal for a year: he worked as herdsman for King Admetus of Pherae.","Euripides, Alcestis 1–9; Apollodorus 3.10.4"],
+["god","Artemis","Virgin goddess of the hunt, wild animals and childbirth, armed with a bow. Twin sister of Apollo.","When the hunter Actaeon saw her bathing, she turned him into a stag, and his own hounds tore him apart.","Ovid, Metamorphoses 3.138–252"],
+["god","Ares","God of war in its violent, bloody aspect, son of Zeus and Hera. Even his father calls him the most hateful of the gods on Olympus.","The giant brothers Otus and Ephialtes once locked him in a bronze jar for thirteen months, until Hermes stole him out, nearly dead.","Homer, Iliad 5.385–391, 5.889–891"],
+["god","Aphrodite","Goddess of love, desire and beauty, married to Hephaestus. Patron of Paris and of the Trojans.","Her origin differs per source: Hesiod has her born from the sea foam around the severed genitals of Uranus, while Homer calls her the daughter of Zeus and Dione.","Hesiod, Theogony 188–206; Homer, Iliad 5.370–371"],
+["god","Hephaestus","God of fire, smithing and craftsmanship, lame in his legs. He forged weapons and wonders for the gods, including new armour for Achilles.","He caught his wife in bed with Ares under a net of invisible chains and summoned the other gods to look; they burst into laughter.","Homer, Odyssey 8.266–366; Iliad 18.468–617"],
+["god","Hermes","Messenger of the gods, guide of the dead to the underworld, and god of travellers, herdsmen, trade and thieves. Son of Zeus and Maia.","On the day of his birth he made the first lyre from a tortoise shell and stole fifty cattle from Apollo, walking them backwards to hide the tracks.","Homeric Hymn to Hermes 20–141"],
+["god","Dionysus","God of wine, ecstasy and theatre, the only Olympian with a mortal mother. He was born a second time from Zeus's thigh.","Pirates who kidnapped him saw vines grow over their ship; he became a lion, and the sailors leapt into the sea and were turned into dolphins.","Homeric Hymn 7 to Dionysus; Euripides, Bacchae 88–98"],
+["god","Hades","Ruler of the underworld and the dead, brother of Zeus and Poseidon. He carried off Persephone to be his queen.","He owns a cap of invisibility, made for him by the Cyclopes; Athena borrows it in the Iliad so that Ares cannot see her.","Apollodorus 1.2.1; Homer, Iliad 5.844–845"],
+["god","Persephone","Daughter of Demeter, carried off by the lord of the dead to rule beside him as queen of the underworld.","Because she ate a pomegranate seed below, she has to spend a third of every year in the underworld.","Homeric Hymn to Demeter 371–374, 398–403"],
+["god","Eros","Personification of love and desire. In the oldest account he is a primordial power; later he is the son of Aphrodite, armed with a bow.","In Hesiod he is one of the very first beings, arising directly after Chaos, Gaia and Tartarus, and described as the most beautiful of the immortals.","Hesiod, Theogony 116–122"],
+["god","Hecate","Goddess associated with crossroads, night, magic and witchcraft, often carrying torches. Daughter of Perses and the Titaness Asteria.","Hesiod devotes an unusually long passage of praise to her, saying Zeus honoured her above all others and gave her a share of earth, sea and sky.","Hesiod, Theogony 411–452"],
+["god","Pan","Goat-legged god of shepherds, flocks and the wild mountains of Arcadia, inventor of the reed pipes. Son of Hermes in the Homeric hymn.","Herodotus reports that he appeared to the runner Philippides before the battle of Marathon; afterwards the Athenians founded a cult for him below the Acropolis.","Homeric Hymn 19 to Pan; Herodotus 6.105"],
+["god","Helios","The sun god, who drives his chariot across the sky each day and sees everything on earth. Son of the Titans Hyperion and Theia.","Odysseus' crew slaughtered his sacred cattle on the island of Thrinacia; at his demand Zeus destroyed their ship with a thunderbolt.","Homer, Odyssey 12.260–419"],
+["god","Selene","Goddess of the moon, sister of the sun and the dawn, who drives her chariot across the night sky.","She fell in love with the beautiful Endymion, and Zeus let him choose his fate: he chose to sleep forever, deathless and ageless.","Apollodorus 1.7.5; Hesiod, Theogony 371–374"],
+["god","Eos","Goddess of the dawn, called 'rosy-fingered' and 'saffron-robed' in Homer. Sister of the sun and the moon.","She asked Zeus to make her lover Tithonus immortal but forgot to ask for eternal youth; he aged forever until only his voice was left.","Homeric Hymn to Aphrodite 218–238"],
+["god","Nike","Winged goddess of victory, daughter of the Titan Pallas and the river Styx. Often shown standing in the hand of Zeus or Athena.","Because her mother brought her children to Zeus first when he called for allies against the Titans, they were given a permanent place beside him.","Hesiod, Theogony 383–403"],
+["god","Iris","Goddess of the rainbow and swift messenger of the gods, especially of Hera.","When a god must swear a great oath, Zeus sends her to fetch water from the Styx in a golden jug.","Hesiod, Theogony 266, 780–806"],
+["god","Hebe","Goddess of youth, daughter of Zeus and Hera, who served the gods their nectar.","After his death and deification Heracles received her as his wife on Olympus.","Homer, Odyssey 11.602–604; Hesiod, Theogony 950–955"],
+["god","Asclepius","God of medicine, son of Apollo and the mortal Coronis, raised and taught by the centaur Chiron.","He became so skilled that he raised the dead, and Zeus killed him with a thunderbolt for it.","Apollodorus 3.10.3–4; Pindar, Pythian 3.1–58"],
+["god","Nemesis","Goddess of retribution against arrogance and undeserved good fortune, a daughter of Night.","In the lost epic Cypria she, not Leda, is the mother of Helen: Zeus pursued her while she changed into various creatures.","Hesiod, Theogony 223; Cypria fr. 7 (in Athenaeus 8.334b)"],
+["god","Hypnos","God of sleep, twin brother of Death and son of Night. He lives with his brother at the edge of the world.","In the Iliad Hera bribes him with the promise of one of the Graces as wife, to put Zeus to sleep.","Hesiod, Theogony 211–212, 756–766; Homer, Iliad 14.231–291"],
+["god","Thanatos","Personified Death, twin brother of Sleep and son of Night, with a heart of iron according to Hesiod.","In Euripides' play Alcestis, Heracles wrestles him at the tomb to bring the dead queen back to her husband.","Hesiod, Theogony 211–212, 759–766; Euripides, Alcestis 1140–1142"],
+["god","The Muses","The nine daughters of Zeus and Mnemosyne, goddesses of song, poetry and the arts, who live on Olympus and Mount Helicon.","Hesiod says they appeared to him while he was herding lambs on Helicon, gave him a laurel staff and breathed a divine voice into him.","Hesiod, Theogony 22–34, 52–79"],
+["god","The Moirai","The three Fates: Clotho spins the thread of life, Lachesis allots it and Atropos cuts it.","Hesiod gives them two different parentages: once as daughters of Night, and later as daughters of Zeus and Themis.","Hesiod, Theogony 217–222, 904–906"],
+["god","The Erinyes","The Furies: goddesses of vengeance who hunt down people who murder their kin, especially their mother or father.","In Aeschylus' Eumenides, Athena persuades them to accept a home in Athens, and they become the 'Kindly Ones'.","Hesiod, Theogony 183–185; Aeschylus, Eumenides"],
+["god","Nereus","The 'Old Man of the Sea', a truthful and gentle sea god, son of Pontus and Gaia and father of fifty sea nymphs.","Heracles seized and held him through all his transformations to learn the way to the garden of the Hesperides.","Hesiod, Theogony 233–236; Apollodorus 2.5.11"],
+["god","Proteus","A shape-shifting old sea god near Egypt who herds seals and knows all things, but only answers when captured.","Menelaus held on to him while he became a lion, a snake, a leopard, a boar, water and a tree; he then foretold that Menelaus would not die but go to the Elysian plain.","Homer, Odyssey 4.351–570"],
+["god","Triton","Sea god, son of Poseidon and Amphitrite, who lives with his parents in a golden house in the depths.","After the great flood he blew his conch shell at the god's command to call back the waters.","Hesiod, Theogony 930–933; Ovid, Metamorphoses 1.330–342"],
+["god","Boreas","The North Wind, who carried off the Athenian princess Orithyia to Thrace.","Herodotus reports that the Athenians prayed to him as their 'in-law' before a storm wrecked part of the Persian fleet in 480 BC.","Apollodorus 3.15.2; Herodotus 7.189"],
+["god","Zephyrus","The West Wind, gentlest of the winds, linked with spring.","In the Iliad he is the father of Achilles' immortal horses Xanthus and Balius, by the Harpy Podarge.","Homer, Iliad 16.148–151; Hesiod, Theogony 378–380"],
+["god","Aeolus","Keeper of the winds, who lives on a floating island with bronze walls. He gives Odysseus a bag holding all the adverse winds.","Within sight of Ithaca, Odysseus' crew opened the bag thinking it held treasure, and the winds blew them all the way back.","Homer, Odyssey 10.1–76"],
+["god","Gaia","Earth, one of the first beings to come into existence. Mother of the sky, the mountains, the sea and the Titans.","Angered by her husband's cruelty to their children, she made a great sickle of adamant and gave it to her youngest son.","Hesiod, Theogony 116–117, 126–182"],
+["god","Uranus","The Sky, son and husband of Earth, father of the Titans, the Cyclopes and the Hundred-Handers.","He hated his children and pushed them back into their mother's body as soon as they were born, until his son castrated him with a sickle.","Hesiod, Theogony 154–182"],
+["god","Chaos","The very first thing to come into being in Hesiod's account of creation. From it came Erebus and Night.","The Greek word does not originally mean disorder but 'gap' or 'chasm', related to a verb meaning 'to gape'.","Hesiod, Theogony 116, 123; Liddell–Scott–Jones Lexicon"],
+["god","Nyx","Night, born from Chaos, mother of Sleep, Death, the Fates, Strife and many other powers.","In the Iliad, Sleep reminds Hera that even Zeus once held back his anger because he did not want to offend her.","Hesiod, Theogony 123–125, 211–232; Homer, Iliad 14.256–261"],
+["god","Erebus","Primordial darkness, born from Chaos together with Night. With her he fathered Aether and Day.","","Hesiod, Theogony 123–125"],
+["god","Tartarus","Both a primordial being and the deepest pit beneath the underworld, where the defeated Titans are imprisoned behind bronze gates.","Hesiod measures its depth: a bronze anvil would fall nine days and nights from earth before reaching it on the tenth.","Hesiod, Theogony 119, 720–735"],
+["god","Pontus","The Sea, a son that Earth bore without a father. Grandfather of many sea gods and monsters.","","Hesiod, Theogony 131–132, 233–239"],
+["god","Eileithyia","Goddess of childbirth, daughter of Zeus and Hera. No child can be born unless she comes.","Jealous Hera kept her away when Leto was in labour on Delos, and Leto suffered nine days until the other goddesses bribed her to come.","Hesiod, Theogony 922; Homeric Hymn to Apollo 89–119"],
+["god","Eris","Goddess of strife and discord, daughter of Night.","Hesiod distinguishes two kinds: a destructive strife that causes war, and a good strife that spurs people to work hard by rivalry.","Hesiod, Theogony 225–232; Works and Days 11–26"],
+["god","Ate","Personified delusion or ruinous folly, who walks lightly over the heads of men and leads them astray.","Agamemnon blames her for his quarrel with Achilles and tells how Zeus once flung her from Olympus by her hair.","Homer, Iliad 19.85–131"],
+["god","Phobos and Deimos","Fear and Terror: the twin sons of Ares and Aphrodite, who accompany their father into battle.","The two moons of Mars, discovered by Asaph Hall in 1877, are named after them.","Hesiod, Theogony 933–936; Homer, Iliad 13.299–300"],
+["god","Harmonia","Daughter of Ares and Aphrodite, who married the founder of Thebes. All the gods attended the wedding.","The necklace she received as a wedding gift brought misfortune to every later owner.","Hesiod, Theogony 937, 975–978; Apollodorus 3.4.2, 3.6.2"],
+["god","Plutus","God of wealth, born from Demeter's union with the mortal Iasion in a thrice-ploughed field on Crete.","In Aristophanes' comedy named after him he is blind, which explains why wealth goes to the wicked as well as the good.","Hesiod, Theogony 969–974; Aristophanes, Plutus"],
+["god","Kratos and Bia","Strength and Force, children of the river Styx, who always stand beside the throne of Zeus.","At the opening of Prometheus Bound they lead the Titan to the Caucasus, where Hephaestus chains him to a rock.","Hesiod, Theogony 385–388; Aeschylus, Prometheus Bound 1–87"],
+["god","The Horae","Goddesses of the seasons and of order: Eunomia (Lawfulness), Dike (Justice) and Eirene (Peace), daughters of Zeus and Themis.","In the Iliad they keep the gates of Olympus, opening and closing the thick cloud in front of them.","Hesiod, Theogony 901–903; Homer, Iliad 5.749–751"],
+["god","The Charites","The Graces: Aglaea, Euphrosyne and Thalia, goddesses of charm, beauty and festivity, daughters of Zeus and Eurynome.","In the Iliad, Hephaestus' wife is called Charis, not Aphrodite as in the Odyssey.","Hesiod, Theogony 907–911, 945–946; Homer, Iliad 18.382–383"],
+["god","Morpheus","A son of Sleep who appears in dreams in human form, imitating the face, walk and voice of any person.","The painkiller morphine was named after him by Friedrich Sertürner, who isolated it in the early 1800s.","Ovid, Metamorphoses 11.633–649"],
+["god","Achelous","The greatest river god of Greece, who wrestled Heracles for the hand of Deianira, changing into a snake and a bull.","Heracles broke off one of his horns; in Ovid the Naiads filled it with fruit and flowers, and it became the horn of plenty.","Ovid, Metamorphoses 9.1–88; Sophocles, Trachiniae 9–21"],
+["god","Scamander","The river god of Troy, also called Xanthus by the gods. He fought Achilles when the hero choked his waters with Trojan corpses.","Hephaestus drove him back with fire until his waters boiled.","Homer, Iliad 20.73–74, 21.211–382"],
+["god","Glaucus","A sea god who had been a fisherman: he tasted a magic herb and felt an urge to dive into the sea, where the gods made him immortal.","He loved Scylla, and his request to Circe for a love potion led to Scylla's transformation into a monster.","Ovid, Metamorphoses 13.898–968, 14.1–74"],
+["god","Leucothea","A sea goddess who was once Ino, daughter of Cadmus. She leapt into the sea with her son and was made divine.","She saved Odysseus from drowning by giving him her immortal veil to tie around his chest.","Homer, Odyssey 5.333–353"],
+["god","Hermaphroditus","Son of Hermes and Aphrodite, whose body was merged with that of a nymph of a spring in Caria.","He cursed the spring so that any man who bathed in it would come out half a man.","Ovid, Metamorphoses 4.285–388"],
+["god","Circe","A goddess and enchantress on the island of Aeaea, daughter of Helios. She turns visitors into animals.","Hermes gave Odysseus a herb called moly, with a black root and a milk-white flower, that protected him against her drugs.","Homer, Odyssey 10.135–139, 10.302–306"],
+// ---------- TITANS ----------
+["titan","Cronus","The youngest Titan, who castrated his father with a sickle and ruled the world. He swallowed his own children to avoid being overthrown.","Hesiod says the stone he swallowed instead of his youngest son was set up at Delphi as a marvel for mortals.","Hesiod, Theogony 137–138, 453–500"],
+["titan","Rhea","Titaness, wife of Cronus and mother of Hestia, Demeter, Hera, Hades, Poseidon and Zeus.","According to Apollodorus, the Curetes guarded her infant son in a Cretan cave and clashed their spears on their shields so that his father would not hear him cry.","Hesiod, Theogony 453–491; Apollodorus 1.1.5–7"],
+["titan","Oceanus","The Titan who is the great river encircling the whole earth; father of all the rivers and springs.","Hesiod says he had three thousand daughters and as many river sons.","Hesiod, Theogony 133, 337–370"],
+["titan","Tethys","Titaness, sister and wife of Oceanus, mother of the rivers and the sea nymphs.","In the Iliad, Hera calls her and her husband the origin of the gods, who raised Hera herself.","Homer, Iliad 14.200–204, 14.301–302; Hesiod, Theogony 337–370"],
+["titan","Hyperion","Titan of light, father of the sun, the moon and the dawn.","In Homer his name is also used as an epithet for the sun god himself.","Hesiod, Theogony 134, 371–374; Homer, Odyssey 12.133, 12.176"],
+["titan","Theia","Titaness, wife of her brother Hyperion and mother of Helios, Selene and Eos.","","Hesiod, Theogony 135, 371–374"],
+["titan","Themis","Titaness of divine law and right order, second wife of Zeus and mother of the Seasons.","In Aeschylus she held the oracle at Delphi before it passed to Apollo.","Hesiod, Theogony 135, 901–906; Aeschylus, Eumenides 1–8"],
+["titan","Mnemosyne","Titaness of memory, mother of the nine Muses by Zeus.","Zeus lay with her on nine nights in a row, far from the other gods, which produced nine daughters.","Hesiod, Theogony 53–62, 915–917"],
+["titan","Phoebe","Titaness, mother of Leto and Asteria, and therefore grandmother of Apollo and Artemis.","In Aeschylus she owned the Delphic oracle after Themis and gave it to Apollo as a birthday gift; he took his name Phoebus from her.","Hesiod, Theogony 136, 404–410; Aeschylus, Eumenides 6–8"],
+["titan","Iapetus","Titan, father of Atlas, Prometheus, Epimetheus and Menoetius.","In the Iliad he and Cronus are named as sitting in deepest Tartarus, without sun or wind.","Hesiod, Theogony 134, 507–511; Homer, Iliad 8.478–481"],
+["titan","Prometheus","Son of a Titan, a clever trickster and benefactor of humanity who stole fire from the gods. Zeus chained him to a rock where an eagle ate his liver every day.","At Mecone he tricked Zeus into choosing the bones of an ox wrapped in fat as the gods' share of sacrifices, leaving the meat for humans.","Hesiod, Theogony 507–616; Works and Days 47–58"],
+["titan","Epimetheus","The 'Afterthinker', brother of the clever 'Forethinker'. Despite a warning never to accept gifts from Zeus, he accepted the first woman.","","Hesiod, Works and Days 83–89; Theogony 511–514"],
+["titan","Atlas","Son of Iapetus who holds up the sky at the western edge of the world as punishment.","In Ovid, Perseus showed him the Gorgon's head when he refused hospitality, and he turned into a mountain.","Hesiod, Theogony 507–520; Ovid, Metamorphoses 4.627–662"],
+["titan","Menoetius","Son of Iapetus, an arrogant and violent brother of Atlas.","Zeus struck him with a thunderbolt and sent him down to Erebus for his insolence.","Hesiod, Theogony 510, 514–516"],
+["titan","Leto","Daughter of the Titans Coeus and Phoebe, mother of the divine twins of archery by Zeus.","Every land refused to host her pregnancy for fear of her children's power; only the barren island of Delos agreed.","Homeric Hymn to Apollo 30–126; Hesiod, Theogony 918–920"],
+["titan","Asteria","Daughter of Coeus and Phoebe, sister of Leto, and mother of Hecate.","Fleeing Zeus, she leapt into the sea and became a floating island, later named Delos.","Hesiod, Theogony 409–411; Callimachus, Hymn 4 to Delos 36–40; Apollodorus 1.4.1"],
+["titan","Dione","Goddess counted among the Titanesses by Apollodorus and among the daughters of Oceanus by Hesiod.","In the Iliad she is Aphrodite's mother and comforts her after the mortal Diomedes wounded her hand.","Homer, Iliad 5.370–417; Hesiod, Theogony 353; Apollodorus 1.1.3"],
+["titan","Astraeus","Titan of the dusk and the stars; with the dawn goddess he fathered the winds and the stars.","","Hesiod, Theogony 375–382"],
+// ---------- HEROES ----------
+["hero","Heracles","The greatest Greek hero, son of Zeus and Alcmene, famous for his strength and his twelve labours. Hera persecuted him all his life.","His labours were originally ten, but King Eurystheus refused to count two: the Hydra, because he had help from Iolaus, and the Augean stables, because he asked for payment.","Apollodorus 2.4.12–2.5.12"],
+["hero","Perseus","Hero who beheaded the Gorgon Medusa with help from Athena and Hermes, and rescued Andromeda from a sea monster.","Zeus fathered him on Danaë by coming to her as a shower of gold while her father kept her locked in a bronze chamber.","Apollodorus 2.4.1–5; Hesiod, Shield 216–237"],
+["hero","Theseus","Athenian hero who killed the Minotaur in the Cretan labyrinth with the help of Ariadne's thread.","He forgot to change his black sail to white on the way home, and his father, seeing it, threw himself from the cliff.","Plutarch, Theseus 15–22; Catullus 64.215–245"],
+["hero","Jason","Leader of the Argonauts, who sailed to Colchis to bring back the Golden Fleece.","An oracle warned King Pelias to beware of a man wearing one sandal; he arrived after losing a sandal crossing a river.","Apollodorus 1.9.16; Apollonius of Rhodes, Argonautica 1.5–17"],
+["hero","Achilles","Greatest warrior of the Greeks at Troy, son of the mortal Peleus and the sea goddess Thetis. His wrath is the subject of the Iliad.","To keep him from the war, his mother hid him at the court of Lycomedes on Skyros, dressed as a girl.","Homer, Iliad 1.1–7; Apollodorus 3.13.8"],
+["hero","Odysseus","King of Ithaca, famous for his cunning, who devised the wooden horse and spent ten years returning home.","He told the Cyclops his name was 'Nobody', so that when the blinded giant cried for help, the others thought nobody was hurting him.","Homer, Odyssey 9.355–412"],
+["hero","Hector","Eldest son of Priam and the greatest Trojan warrior, husband of Andromache. Killed by Achilles in revenge for Patroclus.","While Achilles dragged the body, Aphrodite and Apollo kept it from decay and harm.","Homer, Iliad 22.131–404, 23.184–191, 24.18–21"],
+["hero","Ajax","Son of Telamon, huge and strong, the bulwark of the Greeks at Troy with his tower-like shield.","After the arms of Achilles went to Odysseus, he killed himself; in the underworld his shade refuses to say a word to Odysseus.","Homer, Odyssey 11.543–567; Sophocles, Ajax"],
+["hero","Diomedes","King of Argos and one of the strongest Greek fighters at Troy, son of Tydeus.","With Athena's help he wounded two gods in a single day: Aphrodite and Ares.","Homer, Iliad 5.330–351, 5.855–863"],
+["hero","Agamemnon","King of Mycenae and commander of the Greek army at Troy, brother of Menelaus.","In the Odyssey his ghost says he was killed at a feast on his return, 'like an ox at the manger'.","Homer, Iliad 1; Odyssey 11.405–434"],
+["hero","Menelaus","King of Sparta, husband of Helen, whose abduction caused the Trojan War.","A sea god told him that he would not die, but be taken to the Elysian plain because he was the son-in-law of Zeus.","Homer, Odyssey 4.561–569"],
+["hero","Patroclus","Closest companion of Achilles. He went into battle wearing his friend's armour and was killed.","He was first struck by Apollo, then wounded by Euphorbus, and finally killed by Hector.","Homer, Iliad 16.786–857"],
+["hero","Bellerophon","Hero from Corinth who tamed the winged horse Pegasus and killed the Chimera.","He was sent to Lycia carrying a folded tablet with 'baneful signs' asking the king to kill him: often read as the only reference to writing in Homer.","Homer, Iliad 6.155–195"],
+["hero","Cadmus","Phoenician prince who searched for his sister Europa, killed a dragon and founded Thebes with warriors sprung from its teeth.","Herodotus credits the Phoenicians who came with him with bringing the alphabet to Greece.","Herodotus 5.58; Ovid, Metamorphoses 3.1–130"],
+["hero","Orpheus","Legendary singer and lyre player from Thrace whose music charmed animals, trees and stones. Joined the Argonauts.","On the Argo's voyage he played so loudly that the Sirens' song was drowned out; only one man, Butes, leapt overboard.","Apollonius of Rhodes, Argonautica 4.891–919"],
+["hero","Atalanta","Huntress raised by a she-bear who drew first blood in the Calydonian boar hunt and challenged her suitors to a footrace.","Her suitor won the race by dropping golden apples given by Aphrodite, which she stopped to pick up.","Apollodorus 3.9.2; Ovid, Metamorphoses 10.560–707"],
+["hero","Meleager","Prince of Calydon who led the hunt for the monstrous boar and gave its hide to Atalanta.","The Fates had said he would live as long as a log in the fire stayed unburnt; his mother later threw it in the flames in anger.","Apollodorus 1.8.2–3; Homer, Iliad 9.529–599"],
+["hero","Castor and Pollux","Twin brothers of Helen: one a horse tamer, the other a boxer. Patrons of sailors.","Because only one of them was immortal, they share their lot: they live on alternate days, one day in the underworld and the next among the gods.","Homer, Odyssey 11.298–304; Pindar, Nemean 10.55–90"],
+["hero","Aeneas","Trojan prince, son of Aphrodite and Anchises, who escaped the fall of Troy.","In the Iliad Poseidon rescues him from Achilles because he is destined to survive and rule over the Trojans.","Homer, Iliad 20.293–308; Virgil, Aeneid"],
+["hero","Peleus","King of Phthia who was given a sea goddess as wife; the gods themselves attended the wedding. Father of Achilles.","In the lost epic Cypria, Strife threw an apple among the goddesses at his wedding, which led to the judgement of Paris.","Homer, Iliad 18.84–87, 24.59–63; Cypria (summary by Proclus)"],
+["hero","Philoctetes","Archer who owned the bow of Heracles. The Greeks abandoned him on Lemnos because of a festering snakebite.","An oracle said Troy could not fall without his bow, so the Greeks had to fetch him after ten years.","Homer, Iliad 2.716–725; Sophocles, Philoctetes"],
+["hero","Nestor","Aged king of Pylos, the oldest Greek leader at Troy, famous for his long speeches and good advice.","Homer says he had already outlived two generations of men and was ruling over the third.","Homer, Iliad 1.247–252"],
+["hero","Ajax the Lesser","Son of Oileus from Locris, a fast runner, who dragged Cassandra from Athena's statue when Troy fell.","On his way home Poseidon wrecked his ship; he boasted that he had escaped despite the gods, and Poseidon split the rock he clung to.","Homer, Odyssey 4.499–511; Iliad 23.773–784"],
+["hero","Neoptolemus","Son of Achilles, also called Pyrrhus, who came to Troy after his father's death.","When Troy fell he killed King Priam at the altar of Zeus.","Virgil, Aeneid 2.526–558; Homer, Odyssey 11.505–537"],
+["hero","Sarpedon","Lycian prince, son of Zeus, who fought for Troy and was killed by Patroclus.","Zeus let drops of bloody rain fall on the earth to honour him, and Sleep and Death carried his body home to Lycia.","Homer, Iliad 16.431–683"],
+["hero","Glaucus of Lycia","Lycian ally of Troy and grandson of Bellerophon, who met Diomedes on the battlefield.","Discovering that their grandfathers were guest-friends, they exchanged armour; he gave golden armour worth a hundred oxen for bronze worth nine.","Homer, Iliad 6.119–236"],
+["hero","Memnon","King of the Ethiopians and son of Eos, who came to help Troy after Hector's death and was killed by Achilles.","In the lost epic Aethiopis, his mother obtained immortality for him from Zeus.","Homer, Odyssey 4.187–188, 11.522; Aethiopis (summary by Proclus)"],
+["hero","Penthesilea","Queen of the Amazons, daughter of Ares, who fought for Troy and was killed by Achilles.","In the Aethiopis, Achilles killed Thersites for mocking him about his supposed love for her.","Aethiopis (summary by Proclus); Apollodorus Epitome 5.1"],
+["hero","Hippolyta","Queen of the Amazons who owned the belt of Ares, which Heracles had to fetch as one of his labours.","","Apollodorus 2.5.9"],
+["hero","Pirithous","King of the Lapiths and close friend of Theseus. A battle with the centaurs broke out at his wedding.","He went with Theseus to the underworld to carry off Persephone; they sat down on chairs of forgetfulness and could not get up again.","Apollodorus Epitome 1.21–24; Homer, Odyssey 21.295–304"],
+["hero","Amphiaraus","Seer of Argos who joined the Seven against Thebes, though he knew he would die.","As he fled, Zeus split the earth with a thunderbolt and it swallowed him up together with his chariot.","Pindar, Nemean 9.24–27; Apollodorus 3.6.2–8"],
+["hero","Tydeus","One of the Seven against Thebes, small in stature but a fierce fighter, father of Diomedes.","Athena intended to make him immortal, but turned away in disgust when she saw him eating the brains of his enemy Melanippus.","Apollodorus 3.6.8; Homer, Iliad 5.800–808"],
+["hero","Eteocles and Polynices","Sons of Oedipus who were supposed to rule Thebes in alternate years. One refused to give up the throne.","They killed each other in single combat at one of the seven gates of Thebes.","Aeschylus, Seven against Thebes; Apollodorus 3.6.1–8"],
+["hero","Telemachus","Son of Odysseus and Penelope, who grew up during his father's twenty-year absence.","Athena guided him disguised as his father's friend Mentor; the English word 'mentor' derives from this.","Homer, Odyssey 1.105, 2.267–295"],
+["hero","Iolaus","Nephew and charioteer of Heracles, who helped him fight the Hydra.","He seared the stumps of the monster's necks with burning wood so that no new heads could grow.","Apollodorus 2.5.2"],
+// ---------- MONSTERS & CREATURES ----------
+["monster","Medusa","The only mortal of the three Gorgon sisters: her gaze turned people to stone. Beheaded by Perseus.","From her severed neck sprang the winged horse Pegasus and the warrior Chrysaor.","Hesiod, Theogony 276–283; Apollodorus 2.4.2–3"],
+["monster","Stheno and Euryale","The two immortal Gorgon sisters, who chased Perseus after he killed their sister.","","Hesiod, Theogony 276–278; Hesiod, Shield 229–237"],
+["monster","The Minotaur","Bull-headed man born to Pasiphaë, queen of Crete, and a bull. Kept in the labyrinth and fed with young Athenians.","His own name was Asterius.","Apollodorus 3.1.4, 3.15.8"],
+["monster","Cerberus","The monstrous hound that guards the gates of the underworld, letting the dead in but none out. Heracles dragged him to the upper world.","Hesiod gives him fifty heads; the usual number of three is found in later authors.","Hesiod, Theogony 310–312, 769–773; Apollodorus 2.5.12"],
+["monster","The Lernaean Hydra","Many-headed water serpent in the marshes of Lerna: for every head cut off, two grew back.","Hera sent a giant crab to help it against Heracles; he crushed it.","Hesiod, Theogony 313–318; Apollodorus 2.5.2"],
+["monster","The Chimera","Fire-breathing monster from Lycia: a lion in front, a goat in the middle and a serpent behind.","","Homer, Iliad 6.179–182; Hesiod, Theogony 319–325"],
+["monster","Typhon","Monstrous last son of Gaia with a hundred snake heads, who challenged Zeus for rule of the world.","After his defeat Zeus buried him under Mount Etna, and his fury causes its eruptions.","Hesiod, Theogony 820–868; Pindar, Pythian 1.15–28"],
+["monster","The Sphinx","Winged creature with a lion's body and a woman's head that killed Thebans who could not solve her riddle.","Hesiod calls her 'Phix'.","Hesiod, Theogony 326; Apollodorus 3.5.8"],
+["monster","Scylla","Monster living in a cave above a narrow strait, with six heads on long necks, who snatches sailors from passing ships.","In Ovid she was once a beautiful nymph, changed into a monster by a jealous Circe.","Homer, Odyssey 12.73–100, 12.245–259; Ovid, Metamorphoses 14.40–74"],
+["monster","Charybdis","A monstrous whirlpool that swallows the sea three times a day and spits it out again.","Odysseus survived it by clinging to a fig tree above it until his raft was thrown up again.","Homer, Odyssey 12.101–107, 12.426–446"],
+["monster","Polyphemus","One-eyed giant, son of Poseidon, who trapped Odysseus and his men in his cave and ate several of them.","His father's anger over his blinding is the cause of Odysseus' long wanderings.","Homer, Odyssey 1.68–75, 9.105–542"],
+["monster","Cyclopes of Hesiod","Three one-eyed sons of Uranus and Gaia named Brontes, Steropes and Arges, master craftsmen.","Freed from imprisonment by Zeus, they gave him the thunder and lightning in gratitude.","Hesiod, Theogony 139–146, 501–506"],
+["monster","The Hecatoncheires","Three giants with a hundred hands and fifty heads each: Cottus, Briareus and Gyges. They helped Zeus defeat the Titans.","In the Iliad, Thetis once called up one of them to Olympus to stop Hera, Poseidon and Athena from putting Zeus in chains.","Hesiod, Theogony 147–153, 617–735; Homer, Iliad 1.396–406"],
+["monster","The Sirens","Creatures whose song lures sailors to their deaths. Odysseus listened while tied to the mast.","In Homer's Greek they appear to be only two: the text uses the dual grammatical form for them.","Homer, Odyssey 12.39–54, 12.158–200"],
+["monster","The Harpies","Swift, winged female spirits that snatch things away. They stole and fouled the food of the blind seer Phineus.","Hesiod calls them 'lovely-haired' and names them Aello and Ocypete.","Hesiod, Theogony 265–269; Apollonius of Rhodes, Argonautica 2.178–300"],
+["monster","Pegasus","Winged horse that sprang from the neck of Medusa, later ridden by Bellerophon.","Hesiod explains the name from the springs (pēgai) of Oceanus near which he was born.","Hesiod, Theogony 280–286"],
+["monster","The Nemean Lion","Lion with an impenetrable hide that terrorised the region of Nemea. Killing it was Heracles' first labour.","Heracles had to strangle it with his bare hands and then wore its skin as armour.","Hesiod, Theogony 326–332; Apollodorus 2.5.1"],
+["monster","Ladon","Serpent or dragon that guards the golden apples in the garden of the Hesperides.","","Hesiod, Theogony 333–335; Apollonius of Rhodes, Argonautica 4.1396–1407"],
+["monster","Python","Huge serpent at Delphi killed by Apollo with his arrows, when he founded his oracle there.","The Homeric Hymn links the name of the place, Pytho, to the verb for 'to rot', because the monster's body rotted there.","Homeric Hymn to Apollo 300–374"],
+["monster","Chiron","Wise and gentle centaur, teacher of Achilles, Asclepius and Jason.","Unlike the other centaurs he was a son of Cronus and the Oceanid Philyra.","Homer, Iliad 11.830–832; Apollodorus 1.2.4, 3.13.6"],
+["monster","Nessus","Centaur who tried to carry off Deianira while ferrying her across a river and was shot by Heracles.","As he died he gave her his poisoned blood as a supposed love charm; it later killed Heracles.","Sophocles, Trachiniae 555–581; Apollodorus 2.7.6"],
+["monster","The Centaurs","Wild creatures, half man and half horse, living in Thessaly. They got drunk and violent at the wedding of the Lapith king.","","Homer, Odyssey 21.295–304; Ovid, Metamorphoses 12.210–535"],
+["monster","The Calydonian Boar","A monstrous boar sent to ravage Calydon, hunted by many heroes.","Artemis sent it because King Oeneus forgot to offer her the first fruits of the harvest.","Homer, Iliad 9.533–549"],
+["monster","Geryon","Giant with three bodies living on the island of Erytheia in the far west, who owned a herd of red cattle.","To reach him Heracles crossed the Ocean in the golden cup of Helios.","Hesiod, Theogony 287–294; Apollodorus 2.5.10"],
+["monster","Orthrus","Two-headed dog that guarded the cattle of Geryon, brother of the hound of the underworld.","","Hesiod, Theogony 293–294, 309; Apollodorus 2.5.10"],
+["monster","Echidna","Half nymph, half serpent: mother of many monsters, including the Chimera, the Hydra and the hound of Hades.","","Hesiod, Theogony 295–332"],
+["monster","Argus Panoptes","Giant covered with eyes, set by Hera to guard Io in the form of a cow. Hermes lulled him to sleep and killed him.","Hera placed his eyes in the tail feathers of the peacock.","Ovid, Metamorphoses 1.622–723"],
+["monster","Talos","A giant man of bronze who guarded Crete by walking around the island three times a day and throwing stones at ships.","He had a single vein running from neck to ankle, closed by a nail; Medea caused his death.","Apollodorus 1.9.26; Apollonius of Rhodes, Argonautica 4.1638–1688"],
+["monster","The Graeae","Sisters who were born old, and in Apollodorus share a single eye and a single tooth. Perseus stole the eye to force their help.","Hesiod counts only two of them and calls them 'fair-cheeked'.","Hesiod, Theogony 270–273; Apollodorus 2.4.2"],
+["monster","The Giants","Huge sons of Gaia, born from the blood of Uranus, who waged war on the Olympian gods.","An oracle said the gods could only defeat them with the help of a mortal, so Heracles was brought in.","Hesiod, Theogony 183–186; Apollodorus 1.6.1–2"],
+["monster","The Ceryneian Hind","A deer with golden antlers, sacred to Artemis. Heracles had to capture it alive.","According to Apollodorus he chased it for a full year.","Apollodorus 2.5.3"],
+["monster","The Erymanthian Boar","Huge boar on Mount Erymanthus that Heracles had to bring back alive.","He drove it into deep snow, trapped it in a net and carried it to Mycenae.","Apollodorus 2.5.4"],
+["monster","The Stymphalian Birds","A huge flock of birds in a marsh in Arcadia that Heracles had to drive away.","He frightened them into flight with bronze rattles made by Hephaestus, given to him by Athena.","Apollodorus 2.5.6"],
+["monster","The Cretan Bull","Bull from the sea that fathered the Minotaur. Heracles captured it and brought it to Greece.","Released, it roamed to Marathon, where Theseus later killed it.","Apollodorus 2.5.7, Epitome 1.5"],
+["monster","The Mares of Diomedes","Man-eating horses of a Thracian king. Fetching them was one of Heracles' labours.","","Apollodorus 2.5.8; Euripides, Alcestis 481–498"],
+["monster","Chrysomallos","Flying ram with a golden fleece that carried Phrixus and Helle away from their stepmother.","Helle fell off on the way and drowned in the strait that was named after her, the Hellespont.","Apollodorus 1.9.1; Ovid, Fasti 3.851–876"],
+["monster","The Colchian Dragon","Sleepless serpent that guarded the Golden Fleece in a grove at Colchis.","Medea lulled it to sleep with song and drugs so that Jason could take the fleece.","Apollonius of Rhodes, Argonautica 4.123–166"],
+["monster","Laelaps and the Teumessian Fox","A hound destined to catch whatever it chased, and a fox destined never to be caught.","To resolve the paradox, Zeus turned both into stone.","Apollodorus 2.4.7; Ovid, Metamorphoses 7.759–793"],
+["monster","Empusa","Shape-shifting female spook of the underworld, said to have one leg of bronze.","In Aristophanes' Frogs she frightens Dionysus on his way through the underworld.","Aristophanes, Frogs 285–295"],
+["monster","The Laestrygonians","A race of giant cannibals who destroyed all of Odysseus' ships but one by hurling rocks from the cliffs.","","Homer, Odyssey 10.80–132"],
+["monster","Xanthus and Balius","Immortal horses of Achilles, fathered by the West Wind.","Hera briefly gave one of them a human voice to warn Achilles of his death, until the Erinyes silenced it.","Homer, Iliad 16.148–151, 19.404–418"],
+["monster","Argos","The faithful old dog of Odysseus, neglected and lying on a dung heap when his master came home in disguise.","He was the only one to recognise Odysseus at once after twenty years, wagged his tail and died.","Homer, Odyssey 17.290–327"],
+["monster","Marsyas","Satyr who found a flute discarded by Athena and challenged Apollo to a music contest.","After losing, he was flayed alive by the god.","Ovid, Metamorphoses 6.382–400; Apollodorus 1.4.2"],
+["monster","Silenus","Old companion and tutor of Dionysus, a drunken but wise satyr-like figure.","He was caught in Midas' rose garden; in return for his release Dionysus granted Midas his famous wish.","Herodotus 8.138; Ovid, Metamorphoses 11.85–105"],
+["monster","Griffins","Creatures with the body of a lion and the head and wings of an eagle, said to guard gold in the far north.","Herodotus reports the story of the one-eyed Arimaspians stealing gold from them, but says he does not believe it.","Herodotus 3.116, 4.13, 4.27"],
+// ---------- NYMPHS ----------
+["nymph","Calypso","Nymph, daughter of Atlas, who kept Odysseus on her island Ogygia for seven years.","She offered to make him immortal and ageless if he would stay, but he chose to return home.","Homer, Odyssey 1.50–59, 5.135–136, 7.259"],
+["nymph","Echo","Mountain nymph who was punished so that she can only repeat the last words of others. She fell hopelessly in love with Narcissus.","Hera punished her because she kept the goddess talking while Zeus's lovers escaped.","Ovid, Metamorphoses 3.356–401"],
+["nymph","Daphne","Nymph, daughter of a river god, who fled from Apollo and was turned into a laurel tree.","Eros caused the chase by shooting Apollo with a golden arrow of love and her with a lead arrow that repels love.","Ovid, Metamorphoses 1.452–567"],
+["nymph","Thetis","Sea nymph, daughter of Nereus, married against her will to a mortal. Mother of Achilles.","Zeus and Poseidon both desired her, but gave up when Themis revealed that her son would be greater than his father.","Pindar, Isthmian 8.26–47; Homer, Iliad 18.429–434"],
+["nymph","Galatea","Sea nymph loved by the Cyclops Polyphemus, who crushed her lover Acis under a rock.","She turned Acis into a river.","Ovid, Metamorphoses 13.750–897"],
+["nymph","Arethusa","Nymph who fled the river god Alpheus and was turned into a spring that flows under the sea to Syracuse.","","Ovid, Metamorphoses 5.572–641"],
+["nymph","Syrinx","Arcadian nymph who fled from Pan and was turned into marsh reeds.","Pan cut the reeds and made the panpipes from them.","Ovid, Metamorphoses 1.689–712"],
+["nymph","Maia","Eldest of the Pleiades, who lived in a cave on Mount Cyllene and bore Hermes to Zeus.","","Homeric Hymn to Hermes 1–19; Hesiod, Theogony 938–939"],
+["nymph","The Hesperides","Nymphs of the evening who guard a tree with golden apples at the western edge of the world.","In Hesiod they are daughters of Night.","Hesiod, Theogony 215–216; Apollodorus 2.5.11"],
+["nymph","The Pleiades","Seven daughters of Atlas, placed in the sky as a star cluster.","Hesiod uses their rising and setting to tell farmers when to harvest and when to plough.","Hesiod, Works and Days 383–387, 615–617"],
+["nymph","Amphitrite","Sea nymph, one of the daughters of Nereus, and wife of Poseidon.","","Hesiod, Theogony 243, 930–933; Homer, Odyssey 3.91"],
+["nymph","The Nereids","The fifty daughters of the Old Man of the Sea and Doris, sea nymphs living in the depths.","Hesiod lists all fifty by name.","Hesiod, Theogony 240–264; Homer, Iliad 18.35–51"],
+["nymph","Styx","Oceanid and the river of the underworld by which the gods swear their most binding oath.","A god who breaks such an oath lies breathless for a full year and is banned from the gods' company for nine more.","Hesiod, Theogony 383–403, 775–806"],
+["nymph","Metis","Oceanid, the first wife of Zeus, personification of cunning intelligence. Zeus swallowed her while she was pregnant.","According to Apollodorus she gave Cronus the drug that made him vomit up his children.","Hesiod, Theogony 886–900; Apollodorus 1.2.1"],
+["nymph","Callisto","Nymph from the band of Artemis, seduced by Zeus and turned into a bear.","She was placed in the sky as the Great Bear.","Ovid, Metamorphoses 2.401–530; Apollodorus 3.8.2"],
+["nymph","Oenone","Mountain nymph and first wife of Paris, who left her for Helen.","Dying from a poisoned arrow, Paris begged her to heal him, but she refused.","Apollodorus 3.12.6; Ovid, Heroides 5"],
+["nymph","Aegina","River nymph carried off by Zeus to an island that was later named after her.","Her son Aeacus became a king and one of the judges in the underworld.","Apollodorus 3.12.6; Pindar, Isthmian 8.16–23"],
+["nymph","Nephele","Cloud nymph, first wife of King Athamas and mother of Phrixus and Helle.","She sent the golden ram to save her children from being sacrificed.","Apollodorus 1.9.1"],
+["nymph","Amalthea","The nurse of the infant Zeus on Crete; in some accounts a goat, in others a nymph who owned a goat.","In Ovid, one horn of her goat broke off and was filled with fruit: the horn of plenty.","Callimachus, Hymn 1.47–49; Ovid, Fasti 5.115–128"],
+["nymph","Dryads","Tree nymphs living in forests.","According to the Homeric Hymn, some are bound to a particular pine or oak and die when their tree dies.","Homeric Hymn to Aphrodite 256–272"],
+["nymph","Clytie","Water nymph who loved the sun god. After he rejected her she stared at him day after day until she turned into a flower that follows the sun.","","Ovid, Metamorphoses 4.256–270"],
+// ---------- MORTALS ----------
+["mortal","Helen","Daughter of Zeus and Leda and wife of Menelaus, the most beautiful woman in the world. Her departure with Paris caused the Trojan War.","According to the poet Stesichorus only a phantom went to Troy, while the real woman spent the war in Egypt.","Homer, Iliad 3; Plato, Phaedrus 243a; Euripides, Helen"],
+["mortal","Pandora","The first woman, created by the gods at Zeus's command as a punishment for humanity.","In Hesiod she opens a large storage jar (pithos), not a box; the 'box' goes back to Erasmus in the 16th century.","Hesiod, Works and Days 59–105; Theogony 570–612"],
+["mortal","Penelope","Wife of Odysseus who waited twenty years for his return while suitors occupied the house.","She promised to choose a suitor after finishing a shroud for Laertes, but unravelled her weaving every night for three years.","Homer, Odyssey 2.93–110, 19.137–156"],
+["mortal","Midas","King of Phrygia who wished that everything he touched would turn to gold.","Later he judged Pan a better musician than Apollo, and Apollo gave him the ears of a donkey.","Ovid, Metamorphoses 11.85–193"],
+["mortal","Narcissus","Handsome youth who fell in love with his own reflection in a pool and wasted away.","When he was born, Tiresias prophesied that he would live long 'if he never knows himself'.","Ovid, Metamorphoses 3.339–510"],
+["mortal","Tantalus","King punished in the underworld: he stands in water that recedes when he bends to drink, under fruit that the wind blows away.","The English verb 'to tantalise' derives from his name.","Homer, Odyssey 11.582–592; Pindar, Olympian 1.54–64"],
+["mortal","Sisyphus","King of Corinth who must forever push a boulder up a hill in the underworld, only to see it roll down again.","In the Iliad he is called the craftiest of men.","Homer, Odyssey 11.593–600; Iliad 6.152–153"],
+["mortal","Icarus","Son of an inventor, who escaped from Crete on wings of feathers and wax but flew too close to the sun and fell into the sea.","The sea where he fell was named the Icarian Sea after him.","Ovid, Metamorphoses 8.183–235"],
+["mortal","Daedalus","Athenian inventor and craftsman who built the labyrinth for King Minos.","He also built the hollow wooden cow that let Queen Pasiphaë mate with the Cretan bull.","Apollodorus 3.1.4, 3.15.8; Ovid, Metamorphoses 8.152–235"],
+["mortal","Medea","Princess and sorceress of Colchis, granddaughter of Helios, who helped Jason win the Golden Fleece.","In Euripides' tragedy she kills her own children; Pausanias records an older version in which the Corinthians killed them.","Euripides, Medea; Pausanias 2.3.6–7"],
+["mortal","Ariadne","Cretan princess who gave Theseus a ball of thread to find his way out of the labyrinth. He abandoned her on Naxos.","Dionysus made her his wife, and Zeus made her immortal.","Hesiod, Theogony 947–949; Plutarch, Theseus 19–20"],
+["mortal","Cassandra","Trojan princess with the gift of prophecy, but cursed so that nobody believed her.","Apollo gave her the gift in hope of her love; when she refused him, he made sure no one would believe her.","Aeschylus, Agamemnon 1202–1212; Apollodorus 3.12.5"],
+["mortal","Priam","Aged king of Troy who went alone to Achilles' tent to ransom the body of his son.","He tells Achilles that he had fifty sons, nineteen of them from one mother.","Homer, Iliad 24.477–506"],
+["mortal","Andromache","Wife of Hector and mother of Astyanax, whose farewell scene with her husband is one of the most famous in the Iliad.","After the fall of Troy she was given as a captive to the son of Achilles.","Homer, Iliad 6.390–502; Euripides, Trojan Women"],
+["mortal","Tiresias","Blind seer of Thebes, who even in the underworld retains his mind and prophetic gift.","In Ovid he lived seven years as a woman, and was blinded by Hera after saying that women enjoy love more than men.","Homer, Odyssey 10.490–495, 11.90–151; Ovid, Metamorphoses 3.316–338"],
+["mortal","Niobe","Queen of Thebes who boasted that she had more children than Leto. Apollo and Artemis killed all of them.","Achilles mentions her to Priam: even she remembered to eat after her children's death; she was turned into a weeping rock.","Homer, Iliad 24.599–620; Ovid, Metamorphoses 6.146–312"],
+["mortal","Arachne","Lydian weaver who challenged Athena to a weaving contest and was turned into a spider.","Her name is simply the Greek word for 'spider'.","Ovid, Metamorphoses 6.1–145"],
+["mortal","Pygmalion","Sculptor from Cyprus who fell in love with an ivory statue he had made; Venus brought it to life.","In Ovid the statue has no name; the name Galatea was added only in the 18th century.","Ovid, Metamorphoses 10.243–297"],
+["mortal","Clytemnestra","Queen of Mycenae who murdered her husband on his return from Troy, together with her lover Aegisthus.","She was a half-sister of Helen; both were daughters of Leda.","Aeschylus, Agamemnon; Homer, Odyssey 11.405–434; Apollodorus 3.10.7"],
+["mortal","Orestes","Son of Agamemnon who killed his mother to avenge his father, and was pursued by the Furies.","He was tried in Athens; Athena ruled that a tie would acquit him, and the votes came out equal.","Aeschylus, Eumenides 566–777"],
+["mortal","Electra","Daughter of Agamemnon who longed for revenge on her mother and helped her brother carry it out.","","Sophocles, Electra; Euripides, Electra; Aeschylus, Libation Bearers"],
+["mortal","Iphigenia","Eldest daughter of Agamemnon, sacrificed at Aulis so that the Greek fleet could sail to Troy.","In some versions Artemis replaced her at the last moment with a deer and took her to the land of the Taurians.","Aeschylus, Agamemnon 184–247; Euripides, Iphigenia in Tauris"],
+["mortal","Antigone","Daughter of Oedipus who buried her brother against the king's command and was sentenced to death.","","Sophocles, Antigone"],
+["mortal","Oedipus","King of Thebes who unknowingly killed his father and married his mother, after solving the riddle of the Sphinx.","In Homer's version his mother hanged herself after the truth came out, but he went on ruling Thebes.","Homer, Odyssey 11.271–280; Sophocles, Oedipus Tyrannus"],
+["mortal","Leda","Queen of Sparta, seduced by Zeus in the form of a swan; mother of Helen, Clytemnestra and the divine twins.","Euripides already alludes to the story that Helen was born from an egg.","Apollodorus 3.10.7; Euripides, Helen 16–22, 257–259"],
+["mortal","Europa","Phoenician princess whom Zeus, disguised as a white bull, carried across the sea to Crete. Mother of Minos.","Herodotus says nobody knows why the continent was named after her.","Homer, Iliad 14.321–322; Ovid, Metamorphoses 2.833–875; Herodotus 4.45"],
+["mortal","Minos","King of Crete, son of Zeus and Europa, who after his death became a judge in the underworld.","In the Odyssey he ruled in nine-year periods and spoke regularly with Zeus.","Homer, Odyssey 11.568–571, 19.178–179"],
+["mortal","Ganymede","Trojan prince, the most beautiful of mortals, carried off by the gods to be the cupbearer of Zeus.","In compensation Zeus gave his father a team of immortal horses.","Homer, Iliad 5.265–267, 20.232–235; Homeric Hymn to Aphrodite 202–217"],
+["mortal","Paris","Trojan prince who judged the beauty contest between three goddesses and carried off Helen from Sparta.","The judgement of the goddesses is mentioned only once in Homer, near the end of the Iliad.","Homer, Iliad 3, 24.25–30; Apollodorus Epitome 3.2"],
+["mortal","Hecuba","Queen of Troy, wife of Priam, mother of Hector and many other children.","In Euripides it is foretold that she will be turned into a dog.","Homer, Iliad 22.79–89; Euripides, Hecuba 1259–1273"],
+["mortal","Polyxena","Trojan princess, daughter of Priam, sacrificed on the tomb of Achilles after the fall of Troy.","","Euripides, Hecuba 218–582; Ovid, Metamorphoses 13.439–480"],
+["mortal","Briseis","Captive woman awarded to Achilles; Agamemnon took her, which caused Achilles' wrath.","","Homer, Iliad 1.181–187, 19.282–300"],
+["mortal","Chryses","Priest of Apollo whose daughter was taken by Agamemnon. He prayed to Apollo, who sent a plague on the Greek camp.","","Homer, Iliad 1.8–52"],
+["mortal","Calchas","Seer of the Greek army at Troy, who explained the cause of the plague and demanded Iphigenia's sacrifice.","","Homer, Iliad 1.68–100; Aeschylus, Agamemnon 184–204"],
+["mortal","Thersites","Ugliest man at Troy, who abused Agamemnon in the assembly and was beaten by Odysseus.","Homer describes him as bow-legged, lame, round-shouldered and almost bald.","Homer, Iliad 2.211–277"],
+["mortal","Eurycleia","Old nurse of Odysseus who recognised him by a scar on his leg while washing his feet.","The scar came from a boar hunt during a visit to his grandfather Autolycus.","Homer, Odyssey 19.386–475"],
+["mortal","Eumaeus","Loyal swineherd of Odysseus who took in his master disguised as a beggar.","He was born a prince but kidnapped as a child by Phoenician traders and sold to Laertes.","Homer, Odyssey 14, 15.403–484"],
+["mortal","Nausicaa","Princess of the Phaeacians who found the shipwrecked Odysseus while washing clothes by the river.","","Homer, Odyssey 6"],
+["mortal","Alcinous","King of the Phaeacians, who heard the story of Odysseus' wanderings and sent him home on a magical ship.","Poseidon turned the returning ship to stone in punishment.","Homer, Odyssey 7–8, 13.125–187"],
+["mortal","Phineus","Blind king and seer tormented by the Harpies. The Argonauts freed him.","In return he told them how to pass the Clashing Rocks: first let a dove fly through.","Apollonius of Rhodes, Argonautica 2.178–447, 2.549–606"],
+["mortal","Danaë","Princess of Argos, locked up by her father because of a prophecy that her son would kill him.","Her father set her and her baby adrift in a wooden chest on the sea.","Apollodorus 2.4.1; Simonides fr. 543"],
+["mortal","Andromeda","Ethiopian princess chained to a rock as an offering to a sea monster because her mother boasted of her beauty.","She, her parents and her rescuer are all constellations.","Apollodorus 2.4.3; Ovid, Metamorphoses 4.663–752"],
+["mortal","Io","Argive priestess of Hera, loved by Zeus and turned into a cow.","Aeschylus links the name of the Bosporus ('cow's passage') to her crossing.","Aeschylus, Prometheus Bound 561–886; Ovid, Metamorphoses 1.583–750"],
+["mortal","Semele","Theban princess, daughter of Cadmus. Hera tricked her into asking Zeus to appear in his true form, and she was burned to death.","Her son later brought her up from the underworld, and she became an immortal.","Apollodorus 3.4.3, 3.5.3; Pindar, Olympian 2.25–27"],
+["mortal","Alcmene","Wife of Amphitryon and mother of Heracles. Zeus visited her disguised as her husband.","According to Apollodorus Zeus made that night three times as long as usual.","Apollodorus 2.4.8; Hesiod, Shield 1–56"],
+["mortal","Lycaon","King of Arcadia who served Zeus human flesh to test his divinity.","Zeus turned him into a wolf.","Ovid, Metamorphoses 1.163–243; Apollodorus 3.8.1"],
+["mortal","Deucalion and Pyrrha","The only couple to survive the great flood sent by Zeus.","On an oracle's advice they threw stones over their shoulders, which became men and women.","Apollodorus 1.7.2; Ovid, Metamorphoses 1.313–415"],
+["mortal","Ixion","King of the Lapiths, the first man to kill a relative. He was purified by Zeus but then tried to seduce Hera.","Zeus deceived him with a cloud shaped like Hera; from that union the centaurs descended. He was bound to an ever-turning wheel.","Pindar, Pythian 2.21–48"],
+["mortal","The Danaids","Fifty daughters of King Danaus, who killed their husbands on their wedding night. Only one, Hypermestra, spared hers.","In the underworld they have to fill leaking jars with water forever.","Apollodorus 2.1.5; Horace, Odes 3.11.25–32; Aeschylus, Suppliants"],
+["mortal","Salmoneus","King of Elis who pretended to be Zeus, imitating thunder with a bronze chariot and lightning with torches.","Zeus struck him with a real thunderbolt.","Apollodorus 1.9.7; Virgil, Aeneid 6.585–594"],
+["mortal","Cecrops","First king of Athens, born from the earth, with the upper body of a man and the tail of a snake.","He was king when Athena and Poseidon competed for Attica.","Apollodorus 3.14.1"],
+["mortal","Procne and Philomela","Athenian sisters. One was raped and mutilated by the other's husband Tereus; they took a gruesome revenge.","They were turned into a nightingale and a swallow.","Ovid, Metamorphoses 6.424–674; Apollodorus 3.14.8"],
+["mortal","Ceyx and Alcyone","Loving king and queen of Trachis. He drowned at sea; she threw herself into the sea when his body washed ashore.","They were turned into kingfishers; the calm 'halcyon days' in winter are when they nest.","Ovid, Metamorphoses 11.410–748; Apollodorus 1.7.4"],
+["mortal","Pyramus and Thisbe","Young lovers in Babylon who could only speak through a crack in a wall. A misunderstanding at their meeting led to both their deaths.","The mulberry, stained with their blood, has borne dark fruit ever since.","Ovid, Metamorphoses 4.55–166"],
+["mortal","Erysichthon","Thessalian who cut down a sacred tree of Demeter and was cursed with endless hunger.","In the end he devoured his own body.","Ovid, Metamorphoses 8.738–878; Callimachus, Hymn 6"],
+["mortal","Hyacinthus","Spartan youth loved by Apollo, accidentally killed by a discus.","From his blood grew a flower with the letters AI AI, a cry of grief, on its petals.","Ovid, Metamorphoses 10.162–219"],
+["mortal","Adonis","Beautiful youth loved by Aphrodite, killed by a boar while hunting.","In Ovid the anemone grew from his blood.","Ovid, Metamorphoses 10.503–739; Apollodorus 3.14.4"],
+["mortal","Phaethon","Son of the sun god who borrowed his father's chariot, lost control and set the earth on fire.","His sisters mourned him so long that they became poplars weeping tears of amber.","Ovid, Metamorphoses 1.750–2.366"],
+["mortal","Laocoön","Trojan priest who warned against the wooden horse and hurled a spear into it.","Two sea serpents killed him and his sons. A famous marble group of the scene was rediscovered in Rome in 1506.","Virgil, Aeneid 2.40–56, 2.199–227"],
+["mortal","Baucis and Philemon","Poor old couple in Phrygia who welcomed Zeus and Hermes in disguise when everyone else turned them away.","Granted their wish to die together, they became an oak and a linden tree.","Ovid, Metamorphoses 8.611–724"],
+["mortal","Psyche","Princess whose beauty aroused Venus' jealousy, married to Cupid on condition that she never see his face.","Her story is known from a Latin novel of the 2nd century AD, not from any early Greek source.","Apuleius, Metamorphoses 4.28–6.24"],
+["mortal","Eurydice","Wife of the great singer, who died of a snakebite. Her husband went to the underworld to bring her back.","He was allowed to lead her up on condition that he did not look back; he looked back, and lost her.","Virgil, Georgics 4.453–527; Ovid, Metamorphoses 10.1–85"],
+["mortal","Hylas","Young companion of Heracles on the Argo, pulled into a spring by a water nymph who fell in love with him.","Heracles left the expedition to search for him.","Apollonius of Rhodes, Argonautica 1.1207–1357"],
+["mortal","Hippolytus","Son of Theseus who honoured Artemis and scorned Aphrodite. His stepmother Phaedra fell in love with him.","He died when a bull from the sea frightened his chariot horses, sent by Poseidon at his father's request.","Euripides, Hippolytus"],
+["mortal","Pelops","Son of Tantalus, whose father cut him up and served him to the gods. The gods restored him to life.","Demeter had already eaten his shoulder, so it was replaced with ivory; Pindar rejects this story as unworthy of the gods.","Pindar, Olympian 1.24–53; Ovid, Metamorphoses 6.403–411"],
+["mortal","Triptolemus","Prince of Eleusis to whom Demeter taught agriculture, so that he could spread it over the earth.","Apollodorus says she gave him a chariot drawn by winged dragons.","Homeric Hymn to Demeter 153, 474–476; Apollodorus 1.5.2"],
+["mortal","The Lotus-Eaters","People whose sweet fruit made Odysseus' men forget their home and wish to stay.","","Homer, Odyssey 9.82–104"],
+["mortal","Aegeus","King of Athens and father of Theseus, who left a sword and sandals under a rock for his son.","The sea into which he threw himself was named after him.","Plutarch, Theseus 3, 22; Apollodorus 3.15.6–7"],
+];
+
+{
+const CAT={god:"Gods",titan:"Titans",hero:"Heroes",monster:"Monsters & creatures",nymph:"Nymphs",mortal:"Mortals"};
+const CK=Object.keys(CAT);
+const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
+const C=D.map(([c,n,d,f,s])=>({id:slug(n),c,n,d,f,s}));
+const BY=Object.fromEntries(C.map(x=>[x.id,x]));
+const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
+const $=id=>document.getElementById(id);
+const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
+const KEY="guess-the-god.v1";
+const blank=()=>({t:0,seen:{},st:{},best:0,games:[],cur:null,prefs:{cats:CK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25}});
+let S=blank();
+try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j)S=Object.assign(blank(),j)}catch(e){}
+
+/* ---------- storage + account sync ---------- */
+let cloud=null,pushQ=Promise.resolve(),pushT=0;
+function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
+ if(cloud){clearTimeout(pushT);pushT=setTimeout(pushProfile,1200)}}
+function profile(){return{t:S.t,seen:S.seen,st:S.st,best:S.best,cur:S.cur,prefs:S.prefs}}
+function pushProfile(){if(!cloud)return;const body=JSON.parse(JSON.stringify(profile()));
+ pushQ=pushQ.then(()=>cloud.col.doc("profile").set(body)).catch(()=>{})}
+function pushGame(g){if(!cloud)return;pushQ=pushQ.then(()=>cloud.col.doc(g.id).set(JSON.parse(JSON.stringify(g)))).catch(()=>{})}
+async function connect(){
+ if(!window.claude||!window.claude.use)return;
+ try{
+  const [db,user]=await Promise.all([claude.use("db"),claude.use("user")]);
+  if(!db||!user)return;const uid=await user.id();if(!uid)return;
+  const col=db.collection("data/users/"+uid);
+  const timer=setTimeout(()=>{$("sync").textContent="Saved in this browser. Your account could not be reached yet."},10000);
+  const snap=await col.get();clearTimeout(timer);
+  let remote=null;const rg={};
+  for(const d of snap.docs){if(d.id==="profile")remote=d.data();else if(d.id.startsWith("g-"))rg[d.id]=d.data()}
+  const have=new Set(S.games.map(g=>g.id));
+  for(const id in rg)if(!have.has(id))S.games.push(Object.assign({},rg[id]));
+  S.games.sort((a,b)=>a.d-b.d);
+  cloud={col};
+  if(remote&&remote.t>S.t){Object.assign(S,JSON.parse(JSON.stringify(remote)));try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}}
+  else if(!snap.metadata.fromCache&&S.t)pushProfile();
+  if(!snap.metadata.fromCache)for(const g of S.games)if(!rg[g.id])pushGame(g);
+  $("sync").textContent="Saved to your account and in this browser.";
+  if(!S.cur&&!$("play").hidden)show("setup");
+  renderSide();renderSetup();
+ }catch(e){$("sync").textContent="Saved in this browser."}
+}
+
+/* ---------- setup ---------- */
+$("fCats").innerHTML=CK.map(k=>`<label><input type="checkbox" value="${k}" id="c-${k}"><span>${CAT[k]} <small>${C.filter(x=>x.c===k).length}</small></span></label>`).join("");
+function readPrefs(){const p=S.prefs;p.cats=CK.filter(k=>$("c-"+k).checked);
+ for(const n of["dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}]:checked`);if(r)p[n]=n==="len"?+r.value:r.value}}
+function renderSetup(){const p=S.prefs;
+ CK.forEach(k=>$("c-"+k).checked=p.cats.includes(k));
+ for(const n of["dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true}
+ avail();$("resume").hidden=!S.cur}
+function candidates(p){const inC=C.filter(x=>p.cats.includes(x.c));
+ if(p.pool==="miss")return inC.filter(x=>{const s=S.st[x.id];return s&&s[0]>s[1]});return inC}
+function avail(){const p=S.prefs;const inC=C.filter(x=>p.cats.includes(x.c));const un=inC.filter(x=>!S.seen[x.id]).length;
+ const ms=candidates(Object.assign({},p,{pool:"miss"})).length;
+ $("avail").textContent=inC.length?`${inC.length} cards in these categories · ${un} not seen yet · ${ms} you have missed before`:"Choose at least one category.";
+ $("start").disabled=!inC.length||(p.pool==="miss"&&!ms)}
+document.querySelector("#setup").addEventListener("change",()=>{readPrefs();avail();save()});
+function build(p){let L=p.len||Infinity,ids;
+ const inC=C.filter(x=>p.cats.includes(x.c));
+ if(p.pool==="miss"){const m=candidates(p).map(x=>({x,m:S.st[x.id][0]-S.st[x.id][1],r:Math.random()}));
+  m.sort((a,b)=>b.m-a.m||a.r-b.r);ids=shuf(m.slice(0,L).map(o=>o.x.id))}
+ else if(p.pool==="all")ids=shuf(inC).slice(0,L).map(x=>x.id);
+ else{const un=shuf(inC.filter(x=>!S.seen[x.id])),se=shuf(inC.filter(x=>S.seen[x.id]));
+  ids=(p.len?un.concat(se).slice(0,L):(un.length?un:se)).map(x=>x.id)}
+ return ids}
+function startGame(p,ids){
+ if(S.cur&&S.cur.n)finish(true);
+ ids=ids||build(p);if(!ids.length)return;
+ S.cur={id:"g-"+Date.now(),cfg:{cats:p.cats.slice(),dir:p.dir,ans:p.ans,pool:p.pool,len:p.len},ids,
+  dirs:ids.map(()=>p.dir==="mix"?(Math.random()<.5?"n":"d"):p.dir),i:0,k:0,n:0,streak:0,res:[],ph:"q",opts:null,pick:null};
+ save();show("play");renderCard()}
+$("start").onclick=()=>{readPrefs();startGame(S.prefs)};
+$("resume").onclick=()=>{show("play");renderCard()};
+
+/* ---------- play ---------- */
+function show(v){for(const x of["setup","play","end"])$(x).hidden=x!==v;if(v==="setup")renderSetup()}
+function mcOpts(card,dir){const same=C.filter(x=>x.c===card.c&&x.id!==card.id);
+ const pool=same.length>=3?same:C.filter(x=>x.id!==card.id);return shuf(shuf(pool).slice(0,3).map(x=>x.id).concat(card.id))}
+function renderCard(){const g=S.cur;if(!g)return show("setup");
+ const x=BY[g.ids[g.i]],dir=g.dirs[g.i];
+ if(!x){g.i++;return g.i<g.ids.length?renderCard():finish()}
+ $("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`;$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
+ $("fr").innerHTML=`<div class="cat">${CAT[x.c]}</div>`+(dir==="n"
+  ?`<h2 class="nm">${esc(x.n)}</h2><p class="q">Who or what is this?</p>`
+  :`<p class="dsc">${esc(x.d)}</p><p class="q">Name this figure.</p>`);
+ $("bk").innerHTML=`<div class="cat">${CAT[x.c]}</div><h2 class="nm">${esc(x.n)}</h2><p class="dsc">${esc(x.d)}</p>`+
+  (x.f?`<p class="fact"><b>Did you know?</b>${esc(x.f)}</p>`:"")+`<p class="src">Sources: ${esc(x.s)}</p>`;
+ $("card").classList.toggle("flip",g.ph!=="q");
+ const A=$("ans");
+ if(g.cfg.ans==="mc"){if(!g.opts){g.opts=mcOpts(x,dir);save()}
+  A.innerHTML=g.opts.map((id,j)=>{const o=BY[id];let cl="";
+   if(g.ph==="d"){if(id===x.id)cl="ok";else if(id===g.pick)cl="no"}
+   return`<button class="choice ${cl}" data-id="${id}" ${g.ph==="d"?"disabled":""}><span class="k">${j+1}</span>${esc(dir==="n"?o.d:o.n)}</button>`}).join("")+
+   (g.ph==="d"?verdict(g)+`<div class="btns" style="justify-content:center"><button class="b" id="next">${g.i+1<g.ids.length?"Next card":"See result"}</button></div>`:"")+
+   `<p class="keys">Keys: 1–4 to answer, Enter for next card.</p>`}
+ else{A.innerHTML=g.ph==="q"?`<div class="btns" style="justify-content:center"><button class="b" id="rev">Reveal</button></div><p class="keys">Keys: Space to reveal.</p>`
+  :g.ph==="r"?`<div class="btns" style="justify-content:center"><button class="b" id="yes">I knew it</button><button class="b alt" id="no">I missed it</button></div><p class="keys">Keys: 1 knew it, 2 missed it.</p>`
+  :verdict(g)+`<div class="btns" style="justify-content:center"><button class="b" id="next">${g.i+1<g.ids.length?"Next card":"See result"}</button></div><p class="keys">Keys: Enter for next card.</p>`}
+ const f=A.querySelector("#next,#rev,#yes");if(f&&document.activeElement&&document.activeElement!==document.body)f.focus({preventScroll:true})}
+function verdict(g){const ok=g.res[g.i];return`<p class="verdict">${ok?"Correct.":"Not this time."}</p>`}
+function judge(ok){const g=S.cur,id=g.ids[g.i];if(!g||g.ph==="d")return;
+ g.res[g.i]=ok?1:0;g.n++;if(ok){g.k++;g.streak++}else g.streak=0;S.best=Math.max(S.best,g.streak);
+ const s=S.st[id]||[0,0];S.st[id]=[s[0]+1,s[1]+(ok?1:0)];S.seen[id]=1;g.ph="d";save();renderCard();renderSide()}
+function next(){const g=S.cur;g.i++;g.ph="q";g.opts=null;g.pick=null;if(g.i>=g.ids.length)return finish();save();renderCard()}
+$("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=S.cur;
+ if(b.id==="rev"){g.ph="r";save();renderCard()}
+ else if(b.id==="yes")judge(true);else if(b.id==="no")judge(false);else if(b.id==="next")next();
+ else if(b.dataset.id&&g.ph==="q"){g.pick=b.dataset.id;judge(b.dataset.id===g.ids[g.i])}});
+document.addEventListener("keydown",e=>{if($("play").hidden||!S.cur||e.ctrlKey||e.metaKey||e.altKey)return;
+ if(e.target.closest&&e.target.closest("input"))return;const g=S.cur;
+ if(g.ph==="d"&&(e.key==="Enter"||e.key===" "||e.key==="n")){e.preventDefault();next();return}
+ if(g.cfg.ans==="mc"&&g.ph==="q"&&/^[1-4]$/.test(e.key)){const id=g.opts[+e.key-1];if(id){g.pick=id;judge(id===g.ids[g.i])}return}
+ if(g.cfg.ans==="self"){if(g.ph==="q"&&(e.key===" "||e.key==="Enter")){e.preventDefault();g.ph="r";save();renderCard()}
+  else if(g.ph==="r"&&e.key==="1")judge(true);else if(g.ph==="r"&&e.key==="2")judge(false)}});
+$("quit").onclick=()=>finish();
+let lastMiss=[];
+function finish(silent){const g=S.cur;S.cur=null;
+ if(g&&g.n){const miss=g.ids.filter((id,j)=>g.res[j]===0);
+  const rec={id:g.id,d:Date.now(),cfg:g.cfg,n:g.n,k:g.k,total:g.ids.length,miss};S.games.push(rec);pushGame(rec);lastMiss=miss;
+  if(!silent){$("eScore").textContent=`${g.k} / ${g.n}`;
+   $("eInfo").textContent=`${Math.round(100*g.k/g.n)}% correct${g.n<g.ids.length?` · stopped after ${g.n} of ${g.ids.length} cards`:""}.`;
+   $("eMiss").innerHTML=miss.length?`<h3>Missed this game</h3><ul class="mlist">${miss.map(id=>`<li><b>${esc(BY[id].n)}</b>: ${esc(BY[id].d)}</li>`).join("")}</ul>`:`<p>No mistakes.</p>`;
+   $("practice").hidden=!miss.length;save();renderSide();show("end");return}}
+ save();renderSide();if(!silent)show("setup")}
+$("again").onclick=()=>show("setup");
+$("practice").onclick=()=>{const p=Object.assign({},S.prefs);startGame(p,shuf(lastMiss))};
+
+/* ---------- side panel ---------- */
+const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})};
+const DIRN={mix:"Mixed",n:"Name → description",d:"Description → name"};
+function renderSide(){let a=0,c=0;for(const id in S.st){a+=S.st[id][0];c+=S.st[id][1]}
+ $("tA").textContent=a;$("tP").textContent=a?Math.round(100*c/a)+"%":"–";$("tB").textContent=S.best;
+ const rows=[["All",C]].concat(CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]));
+ $("prog").innerHTML=rows.map(([l,L])=>{const s=L.filter(x=>S.seen[x.id]).length;return`<div class="row"><span>${l}</span><span class="track"><i style="width:${100*s/L.length}%"></i></span><span class="n">${s}/${L.length}</span></div>`}).join("");
+ const m=Object.entries(S.st).filter(([id,s])=>BY[id]&&s[0]>s[1]).map(([id,s])=>({id,m:s[0]-s[1],a:s[0]})).sort((x,y)=>y.m-x.m||y.m/y.a-x.m/x.a).slice(0,12);
+ $("most").innerHTML=m.length?m.map(o=>`<li><span>${esc(BY[o.id].n)}</span><span>missed ${o.m} of ${o.a}</span></li>`).join(""):`<li class="empty">Nothing missed yet.</li>`;
+ const G=S.games.slice().reverse().slice(0,30);
+ $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"} · ${g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", ")}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
+function arm(btn,label,fn){btn.onclick=()=>{if(btn.classList.contains("arm")){btn.classList.remove("arm");btn.textContent=label;fn()}
+ else{btn.classList.add("arm");btn.textContent="Click again to confirm";setTimeout(()=>{btn.classList.remove("arm");btn.textContent=label},4000)}}}
+arm($("rSeen"),"Reset seen cards",()=>{S.seen={};save();renderSide();avail()});
+arm($("rAll"),"Erase all history",()=>{const ids=S.games.map(g=>g.id);const p=S.prefs;S=blank();S.prefs=p;save();
+ if(cloud)for(const id of ids)pushQ=pushQ.then(()=>cloud.col.doc(id).delete()).catch(()=>{});renderSide();show("setup")});
+
+renderSide();
+if(S.cur){show("play");renderCard()}else show("setup");
+$("sub").textContent=`${C.length} figures from Greek mythology, drawn from Homer, Hesiod, Apollodorus, Ovid and the tragedians.`;
+setTimeout(connect,0);
+}
+</script>
+<script>if("serviceWorker" in navigator)addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))</script>
+</body>
+</html>
