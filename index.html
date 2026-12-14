@@ -54,6 +54,8 @@ legend{font-weight:700;margin-bottom:8px;padding:0}
 .opts input:checked+span{background:var(--glaze);color:var(--clay);border-color:var(--glaze)}
 .opts input:focus-visible+span{outline:3px solid var(--clay);outline-offset:2px}
 .opts small{font-size:14px;opacity:.75}
+.hint{margin:6px 0 0;font-size:14px;opacity:.75}
+legend .lnk{font-weight:400;font-size:15px;min-height:32px}
 .info{color:var(--soft);margin:4px 0 18px;font-size:16px}
 .panel .info{color:inherit;opacity:.8}
 .btns{display:flex;flex-wrap:wrap;gap:10px}
@@ -151,6 +153,7 @@ footer{padding-block:18px 28px;font-size:14px;color:var(--soft)}
  <div id="setup" class="view panel">
   <h2>New game</h2>
   <fieldset><legend>Categories</legend><div class="opts" id="fCats"></div></fieldset>
+  <fieldset><legend>Sources <button type="button" class="lnk" id="srcAll">all</button> <button type="button" class="lnk" id="srcNone">none</button></legend><div class="opts" id="fSrc"></div><p class="hint">A card counts when at least one of its cited sources is selected.</p></fieldset>
   <fieldset><legend>What do you see on the card?</legend><div class="opts">
    <label><input type="radio" name="dir" value="mix" id="dMix"><span>Mixed, random per card</span></label>
    <label><input type="radio" name="dir" value="n" id="dN"><span>Name → you give the description</span></label>
@@ -594,13 +597,20 @@ D.push(
 const CAT={god:"Gods",titan:"Titans",hero:"Heroes",monster:"Monsters & creatures",nymph:"Nymphs",mortal:"Mortals"};
 const CK=Object.keys(CAT);
 const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replace(/^-|-$/g,"");
-const C=D.map(([c,n,d,f,s])=>({id:slug(n),c,n,d,f,s}));
+const SG=[["homer","Homer (Iliad, Odyssey)"],["hymn","Homeric Hymns"],["hesiod","Hesiod"],["apollodorus","Apollodorus"],["ovid","Ovid"],["tragic","Tragedians"],["pindar","Pindar"],["apollonius","Apollonius of Rhodes"],["herodotus","Herodotus"],["virgil","Virgil"],["other","Other authors"]];
+const SK=SG.map(g=>g[0]),SN=Object.fromEntries(SG);
+const AU=[[/^Homeric Hymn/,"hymn"],[/^(Homer\b|Iliad|Odyssey)/,"homer"],[/^(Hesiod|Theogony|Works and Days|Shield)/,"hesiod"],[/^(Apollodorus|Epitome)/,"apollodorus"],[/^(Ovid|Fasti|Heroides|Metamorphoses)/,"ovid"],[/^(Aeschylus|Sophocles|Euripides)/,"tragic"],[/^Pindar/,"pindar"],[/^Apollonius/,"apollonius"],[/^Herodotus/,"herodotus"],[/^(Virgil|Georgics|Aeneid)/,"virgil"]];
+const OTHER=/^(Plutarch|Pausanias|Callimachus|Strabo|Diogenes|Simonides|Catullus|Horace|Athenaeus|Aristophanes|Apuleius|Plato|Cypria|Aethiopis|scholion|Liddell)/;
+function groups(src){const g=new Set();let cur="other";for(const part of src.split(/;\s*/)){const t=part.trim();let hit=null;
+ if(/^Apuleius/.test(t))hit="other";else for(const [re,k] of AU)if(re.test(t)){hit=k;break}
+ if(!hit&&OTHER.test(t))hit="other";cur=hit||cur;g.add(cur)}return[...g]}
+const C=D.map(([c,n,d,f,s])=>({id:slug(n),c,n,d,f,s,g:groups(s)}));
 const BY=Object.fromEntries(C.map(x=>[x.id,x]));
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY="guess-the-god.v1";
-const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{cats:CK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25}});
+const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25}});
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(blank(),j);if(!j.known)for(const id in S.st)if(S.st[id][1]>0)S.known[id]=1}}catch(e){}
 
@@ -636,22 +646,26 @@ async function connect(){
 }
 
 /* ---------- setup ---------- */
+$("fSrc").innerHTML=SG.map(([k,l])=>`<label><input type="checkbox" value="${k}" id="s-${k}"><span>${l} <small>${C.filter(x=>x.g.includes(k)).length}</small></span></label>`).join("");
+$("srcAll").onclick=()=>{SK.forEach(k=>$("s-"+k).checked=true);readPrefs();avail();save()};
+$("srcNone").onclick=()=>{SK.forEach(k=>$("s-"+k).checked=false);readPrefs();avail();save()};
+const inPool=p=>C.filter(x=>p.cats.includes(x.c)&&x.g.some(g=>(p.srcs||SK).includes(g)));
 $("fCats").innerHTML=CK.map(k=>`<label><input type="checkbox" value="${k}" id="c-${k}"><span>${CAT[k]} <small>${C.filter(x=>x.c===k).length}</small></span></label>`).join("");
-function readPrefs(){const p=S.prefs;p.cats=CK.filter(k=>$("c-"+k).checked);
+function readPrefs(){const p=S.prefs;p.cats=CK.filter(k=>$("c-"+k).checked);p.srcs=SK.filter(k=>$("s-"+k).checked);
  for(const n of["dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}]:checked`);if(r)p[n]=n==="len"?+r.value:r.value}}
 function renderSetup(){const p=S.prefs;
- CK.forEach(k=>$("c-"+k).checked=p.cats.includes(k));
+ if(!p.srcs)p.srcs=SK.slice();CK.forEach(k=>$("c-"+k).checked=p.cats.includes(k));SK.forEach(k=>$("s-"+k).checked=p.srcs.includes(k));
  for(const n of["dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true}
  avail();$("resume").hidden=!S.cur}
-function candidates(p){const inC=C.filter(x=>p.cats.includes(x.c));
+function candidates(p){const inC=inPool(p);
  if(p.pool==="miss")return inC.filter(x=>{const s=S.st[x.id];return s&&s[0]>s[1]});return inC}
-function avail(){const p=S.prefs;const inC=C.filter(x=>p.cats.includes(x.c));const un=inC.filter(x=>!S.seen[x.id]).length;
+function avail(){const p=S.prefs;const inC=inPool(p);const un=inC.filter(x=>!S.seen[x.id]).length;
  const ms=candidates(Object.assign({},p,{pool:"miss"})).length;
- $("avail").textContent=inC.length?`${inC.length} cards in these categories · ${un} not seen yet · ${ms} you have missed before`:"Choose at least one category.";
+ $("avail").textContent=inC.length?`${inC.length} cards match your choice · ${un} not seen yet · ${ms} you have missed before`:"No cards match: choose at least one category and one source.";
  $("start").disabled=!inC.length||(p.pool==="miss"&&!ms)}
 document.querySelector("#setup").addEventListener("change",()=>{readPrefs();avail();save()});
 function build(p){let L=p.len||Infinity,ids;
- const inC=C.filter(x=>p.cats.includes(x.c));
+ const inC=inPool(p);
  if(p.pool==="miss"){const m=candidates(p).map(x=>({x,m:S.st[x.id][0]-S.st[x.id][1],r:Math.random()}));
   m.sort((a,b)=>b.m-a.m||a.r-b.r);ids=shuf(m.slice(0,L).map(o=>o.x.id))}
  else if(p.pool==="all")ids=shuf(inC).slice(0,L).map(x=>x.id);
@@ -661,7 +675,7 @@ function build(p){let L=p.len||Infinity,ids;
 function startGame(p,ids){
  if(S.cur&&S.cur.n)finish(true);
  ids=ids||build(p);if(!ids.length)return;
- S.cur={id:"g-"+Date.now(),cfg:{cats:p.cats.slice(),dir:p.dir,ans:p.ans,pool:p.pool,len:p.len},ids,
+ S.cur={id:"g-"+Date.now(),cfg:{cats:p.cats.slice(),srcs:(p.srcs||SK).slice(),dir:p.dir,ans:p.ans,pool:p.pool,len:p.len},ids,
   dirs:ids.map(()=>p.dir==="mix"?(Math.random()<.5?"n":"d"):p.dir),i:0,k:0,n:0,streak:0,res:[],ph:"q",opts:null,pick:null};
  save();show("play");renderCard()}
 $("start").onclick=()=>{readPrefs();startGame(S.prefs)};
@@ -733,7 +747,7 @@ function renderSide(){const kn=C.filter(x=>S.known[x.id]).length;$("kN").textCon
  const m=Object.entries(S.st).filter(([id,s])=>BY[id]&&s[0]>s[1]).map(([id,s])=>({id,m:s[0]-s[1],a:s[0]})).sort((x,y)=>y.m-x.m||y.m/y.a-x.m/x.a).slice(0,12);
  $("most").innerHTML=m.length?m.map(o=>`<li><span>${esc(BY[o.id].n)}</span><span>missed ${o.m} of ${o.a}</span></li>`).join(""):`<li class="empty">Nothing missed yet.</li>`;
  const G=S.games.slice().reverse().slice(0,30);
- $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"} · ${g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", ")}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
+ $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"} · ${g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", ")}${g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
 function renderAll(){$("kAll").innerHTML=CK.map(k=>`<h4>${CAT[k]}</h4><div class="chips">${C.filter(x=>x.c===k).slice().sort((p,q)=>p.n.localeCompare(q.n)).map(x=>`<span class="${S.known[x.id]?"k":S.st[x.id]?"x":""}">${esc(x.n)}</span>`).join("")}</div>`).join("")}
 $("kAll").closest("details").addEventListener("toggle",e=>{if(e.target.open)renderAll()});
 let pending=null;
