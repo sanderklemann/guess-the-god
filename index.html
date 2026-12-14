@@ -695,8 +695,12 @@ $("resume").onclick=()=>{show("play");renderCard()};
 
 /* ---------- play ---------- */
 function show(v){for(const x of["setup","play","end","total"])$(x).hidden=x!==v;if(v==="setup")renderSetup()}
-function mcOpts(card,dir){const same=C.filter(x=>x.c===card.c&&x.id!==card.id);
- const pool=same.length>=3?same:C.filter(x=>x.id!==card.id);return shuf(shuf(pool).slice(0,3).map(x=>x.id).concat(card.id))}
+const GROUPS=new Set(["The Muses","The Moirai","The Erinyes","The Horae","The Charites","The Oneiroi","The Hecatoncheires","The Sirens","The Harpies","The Graeae","The Giants","The Stymphalian Birds","The Mares of Diomedes","The Laestrygonians","The Satyrs","The Cercopes","The Khalkotauroi","The Hesperides","The Pleiades","The Nereids","The Hyades","The Danaids","The Lotus-Eaters","The Myrmidons","The Maenads","The Spartoi","The Centaurs","Cyclopes of Hesiod","Dryads","Naiads","Griffins"]);
+const kind=x=>GROUPS.has(x.n)?"group":/ and /.test(x.n)?"duo":"one";
+function mcOpts(card,dir){const k=kind(card),o=C.filter(x=>x.id!==card.id);
+ const tiers=[o.filter(x=>x.c===card.c&&kind(x)===k),o.filter(x=>x.c!==card.c&&kind(x)===k),o.filter(x=>x.c===card.c),o];
+ const pick=[];for(const t of tiers)for(const x of shuf(t)){if(pick.length>=3)break;if(!pick.includes(x.id))pick.push(x.id)}
+ return shuf(pick.concat(card.id))}
 function renderCard(){const g=S.cur;if(!g)return show("setup");
  const x=BY[g.ids[g.i]],dir=g.dirs[g.i];
  if(!x){g.i++;return g.i<g.ids.length?renderCard():finish()}
