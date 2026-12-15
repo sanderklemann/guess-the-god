@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Guess the god</title>
-<meta name="claude:search" content="A card game for testing knowledge of Greek mythology: gods, titans, heroes, monsters, nymphs and mortals. Each card shows a name to describe or a description to name, answered by self-check or multiple choice, with ancient sources on every card. Styled after vintage Greek line drawings in cream, beige and ink, with a meander border; keeps a total score of cards known, seen cards, past games and most-missed figures. A flashcard quiz or trivia deck.">
+<meta name="claude:search" content="A card game for testing knowledge of Greek mythology: gods, titans, heroes, monsters, nymphs and mortals, plus family-tree and attribute (symbols, sacred animals, epithets) cards. Each card shows a name to describe or a description to name, answered by self-check or multiple choice, with ancient sources on every card. Styled after vintage Greek line drawings in cream, beige and ink, with a meander border; keeps a total score of cards known, seen cards, past games and most-missed figures. A flashcard quiz or trivia deck.">
 <meta name="theme-color" content="#efebe0">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
@@ -173,9 +173,14 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
 <section>
  <div id="setup" class="view panel">
   <h2>New game</h2>
-  <fieldset><legend>Categories</legend><div class="opts" id="fCats"></div></fieldset>
+  <fieldset><legend>Card type</legend><div class="opts">
+   <label><input type="radio" name="deck" value="fig" id="kFig"><span>Figures <small id="nFig"></small></span></label>
+   <label><input type="radio" name="deck" value="fam" id="kFam"><span>Family tree <small id="nFam"></small></span></label>
+   <label><input type="radio" name="deck" value="attr" id="kAttr"><span>Attributes <small id="nAttr"></small></span></label></div>
+   <p class="hint" id="deckHint"></p></fieldset>
+  <fieldset id="fsCats"><legend>Categories</legend><div class="opts" id="fCats"></div></fieldset>
   <fieldset><legend>Sources <button type="button" class="lnk" id="srcAll">all</button> <button type="button" class="lnk" id="srcNone">none</button></legend><div class="opts" id="fSrc"></div><p class="hint">A card counts when at least one of its cited sources is selected.</p></fieldset>
-  <fieldset><legend>What do you see on the card?</legend><div class="opts">
+  <fieldset id="fsDir"><legend>What do you see on the card?</legend><div class="opts">
    <label><input type="radio" name="dir" value="mix" id="dMix"><span>Mixed, random per card</span></label>
    <label><input type="radio" name="dir" value="n" id="dN"><span>Name → you give the description</span></label>
    <label><input type="radio" name="dir" value="d" id="dD"><span>Description → you give the name</span></label></div></fieldset>
@@ -619,6 +624,251 @@ D.push(
 ["mortal","Amycus","Boxing king of the Bebryces who challenged all strangers to fight him.","Polydeuces defeated and killed him when the Argonauts landed.","Apollonius of Rhodes, Argonautica 2.1–97; Apollodorus 1.9.20"],
 ["mortal","The Spartoi","Armed men who sprang from the dragon's teeth sown by Cadmus and fought each other.","Five survived and became ancestors of the Theban nobility.","Apollodorus 3.4.1; Ovid, Metamorphoses 3.95–130"]
 );
+// Family-tree cards: [deck, rel, label, question, answer, sources, note, exclude]
+// Answers are unique for the question as asked; "exclude" lists names that must never be offered as wrong options.
+const QF=[
+// ---------- primordials ----------
+["fam","origin","Chaos · first","According to Hesiod, which primordial came into being first of all, before Gaia (Earth), Tartarus and Eros?","Chaos","Hesiod, Theogony 116–122","Hesiod's word is that Chaos (the Chasm) 'came to be' first; he does not say from what."],
+["fam","child","Chaos · children","Which pair did Chaos produce, according to Hesiod?","Erebus and Nyx","Hesiod, Theogony 123","Erebus is Darkness, Nyx is Night."],
+["fam","father","Aether and Hemera · father","Nyx (Night) bore Aether (Bright Air) and Hemera (Day). Who is their father?","Erebus","Hesiod, Theogony 124–125","Nyx conceived them after lying in love with Erebus (Darkness)."],
+["fam","child","Uranus · birth","Whom did Gaia (Earth) bear by herself, as her equal, to cover her on every side?","Uranus","Hesiod, Theogony 126–128","Gaia also bore the Ourea (Mountains) and Pontus (Sea) without a partner."],
+["fam","child","Eros · birth","In Hesiod's Theogony, which god arises at the very beginning together with Gaia and Tartarus, the fairest of the immortals?","Eros","Hesiod, Theogony 116–122","Later poets make him the son of Aphrodite; Hesiod has him among the first powers."],
+["fam","child","Nyx · Hypnos and Thanatos","Which twin brothers did Nyx (Night) bear without a partner?","Hypnos and Thanatos","Hesiod, Theogony 211–212, 756–766","Hypnos is Sleep, Thanatos is Death. Hesiod says they live in the house of Night beneath the earth."],
+["fam","child","Nyx · Eris","Which goddess of strife is a daughter of Nyx (Night), according to Hesiod?","Eris","Hesiod, Theogony 225–232","Eris in turn bore Ponos (Toil), Lethe (Forgetfulness), the Battles, the Murders and Horkos (Oath). In Iliad 4.440–441 she is the sister of Ares."],
+["fam","child","Nyx · Nemesis","Which goddess of retribution did Nyx (Night) bear, 'a bane to mortal men'?","Nemesis","Hesiod, Theogony 223–224"],
+["fam","mother","Moirai · first account","According to Theogony 217, who is the mother of the Moirai (Fates)?","Nyx","Hesiod, Theogony 217–222, 901–906","Hesiod contradicts himself: later in the same poem the Moirai are daughters of Zeus and Themis.",["Themis"]],
+["fam","child","Gaia and Uranus · Titans","Which group did Gaia bear to Uranus: six sons and six daughters, Oceanus the eldest and Cronus the youngest?","The Titans","Hesiod, Theogony 132–138"],
+["fam","child","Gaia and Uranus · Cyclopes","Which one-eyed brothers, Brontes, Steropes and Arges, are sons of Gaia and Uranus?","The Cyclopes","Hesiod, Theogony 139–146","Homer's Cyclopes in the Odyssey, such as Polyphemus, are a different, lawless people.",["Cyclopes of Hesiod"]],
+["fam","child","Gaia and Uranus · Hecatoncheires","Which brothers with a hundred arms and fifty heads, Cottus, Briareus and Gyges, are sons of Gaia and Uranus?","The Hecatoncheires","Hesiod, Theogony 147–153"],
+["fam","child","Titans · eldest","Which Titan does Hesiod name first, as the eldest child of Gaia and Uranus?","Oceanus","Hesiod, Theogony 133"],
+["fam","child","Uranus · castration","Which son of Gaia and Uranus cut off his father's genitals with a jagged sickle?","Cronus","Hesiod, Theogony 154–182","Uranus pushed his children back into Gaia as they were born; she made the sickle and Cronus, the youngest, ambushed him."],
+["fam","child","Uranus · blood","Which avenging goddesses were born when the drops of Uranus's blood fell on Gaia (Earth)?","The Erinyes","Hesiod, Theogony 183–187","The same blood also produced the Giants and the Meliae (ash-tree nymphs).",["The Giants","The Meliae"]],
+["fam","father","Aphrodite · Hesiod","According to Hesiod, Aphrodite grew from the white foam around the severed genitals of which god?","Uranus","Hesiod, Theogony 188–200","Hesiod links her name to aphros, foam. Homer makes her a daughter of Zeus and Dione.",["Zeus"]],
+["fam","parents","Aphrodite · Homer","According to Homer, who are the parents of Aphrodite?","Zeus and Dione","Homer, Iliad 5.370–430","Wounded by Diomedes, Aphrodite flees to her mother Dione, and Zeus speaks to her as 'my child'."],
+["fam","child","Pontus · eldest","Which 'old man of the sea', truthful and gentle, is the eldest son of Pontus (Sea)?","Nereus","Hesiod, Theogony 233–236"],
+["fam","parents","Nereids · parents","Which couple are the parents of the fifty Nereids?","Nereus and Doris","Hesiod, Theogony 240–264","Doris is a daughter of Oceanus."],
+["fam","parents","Gorgons · parents","Which sea couple are the parents of the Gorgons and the Graeae?","Phorcys and Ceto","Hesiod, Theogony 270–276"],
+["fam","parents","Iris · parents","The rainbow goddess Iris and the Harpies are children of Thaumas and which Oceanid?","Electra","Hesiod, Theogony 265–269","This Electra is a daughter of Oceanus, not the Pleiad Electra."],
+["fam","father","Typhon · Hesiod","With whom did Gaia (Earth) conceive the monster Typhon, according to Hesiod?","Tartarus","Hesiod, Theogony 820–822","She bore him after Zeus had driven the Titans from heaven."],
+["fam","mother","Typhon · Hymn","According to the Homeric Hymn to Apollo, which goddess bore Typhaon alone, out of anger at Zeus?","Hera","Homeric Hymn to Apollo 305–355","She was furious that Zeus had produced Athena from his own head."],
+["fam","parents","Cerberus · parents","Which monster couple are the parents of Cerberus, Orthus and the Lernaean Hydra?","Typhon and Echidna","Hesiod, Theogony 306–315"],
+// ---------- titans ----------
+["fam","parents","Olympians · parents","Which Titan couple are the parents of Hestia, Demeter, Hera, Hades, Poseidon and Zeus?","Cronus and Rhea","Hesiod, Theogony 453–458"],
+["fam","child","Cronus · first-born","Which child of Cronus and Rhea was born first, and so was swallowed first and disgorged last?","Hestia","Hesiod, Theogony 453–497; Homeric Hymn to Aphrodite 22–23","The Hymn calls her both the eldest and the youngest daughter of Cronus, because she came out of him last."],
+["fam","child","Cronus · youngest","Which child of Cronus and Rhea was saved when Rhea gave Cronus a stone wrapped in swaddling clothes to swallow?","Zeus","Hesiod, Theogony 468–491"],
+["fam","mother","Zeus · hiding","Which goddess hid the newborn Zeus in a cave on Crete, with the help of her mother Gaia?","Rhea","Hesiod, Theogony 469–484"],
+["fam","child","Underworld · lot","When the three sons of Cronus divided the world by lot, which one received the misty dark below?","Hades","Homer, Iliad 15.187–193","Zeus received the sky, Poseidon the grey sea; earth and Olympus stayed common to all three."],
+["fam","child","Sea · lot","When the three sons of Cronus divided the world by lot, which one received the sea?","Poseidon","Homer, Iliad 15.187–193"],
+["fam","parents","Hera · foster parents","According to the Iliad, who raised Hera in their halls while Zeus was putting Cronus under the earth?","Oceanus and Tethys","Homer, Iliad 14.200–204"],
+["fam","parents","Oceanids · parents","Which Titan couple are the parents of the river gods and the three thousand Oceanids?","Oceanus and Tethys","Hesiod, Theogony 337–370"],
+["fam","child","Oceanids · Styx","Which daughter of Oceanus and Tethys does Hesiod call the most eminent of them all, whose water is the great oath of the gods?","Styx","Hesiod, Theogony 361, 383–403, 775–806"],
+["fam","parents","Helios · parents","Which Titan couple are the parents of Helios (Sun), Selene (Moon) and Eos (Dawn)?","Hyperion and Theia","Hesiod, Theogony 371–374"],
+["fam","parents","Leto · parents","Which Titan couple are the parents of Leto and Asteria?","Coeus and Phoebe","Hesiod, Theogony 404–410"],
+["fam","parents","Crius · sons","Which Titan couple are the parents of Astraeus, Pallas and Perses?","Crius and Eurybia","Hesiod, Theogony 375–377","Eurybia is a daughter of Pontus and Gaia."],
+["fam","father","Winds · father","Who is the father, by Eos (Dawn), of the winds Zephyrus, Boreas and Notus?","Astraeus","Hesiod, Theogony 378–382","Eos also bore him the Morning Star and the other stars."],
+["fam","father","Nike · father","Which son of Crius married Styx and fathered Zelos (Rivalry), Nike (Victory), Kratos (Power) and Bia (Force)?","Pallas","Hesiod, Theogony 383–388"],
+["fam","parents","Hecate · parents","Hecate is the only child of which couple, according to Hesiod?","Perses and Asteria","Hesiod, Theogony 409–411"],
+["fam","father","Iapetus · sons","Which Titan is the father of Atlas, Menoetius, Prometheus and Epimetheus?","Iapetus","Hesiod, Theogony 507–511"],
+["fam","mother","Prometheus · Hesiod","Who is the mother of Prometheus and Atlas, according to Hesiod?","Clymene","Hesiod, Theogony 507–511","Hesiod's Clymene is an Oceanid. Apollodorus (1.2.3) names Asia instead; Aeschylus makes Themis his mother.",["Themis","Asia"]],
+["fam","mother","Prometheus · Aeschylus","In Aeschylus's Prometheus Bound, which goddess, 'one form of many names' with Gaia, is Prometheus's mother?","Themis","Aeschylus, Prometheus Bound 209–211","Hesiod names the Oceanid Clymene instead.",["Clymene","Asia"]],
+["fam","grandparent","Delphi · gift","According to Aeschylus, which Titaness gave the oracle at Delphi to Apollo as a birthday gift, and lent him her name?","Phoebe","Aeschylus, Eumenides 1–8","Phoebe is Apollo's grandmother, the mother of Leto; hence the name Phoebus."],
+["fam","mother","Muses · mother","Who is the mother of the nine Muses by Zeus?","Mnemosyne","Hesiod, Theogony 53–62, 915–917","Zeus lay with her on nine nights in Pieria."],
+["fam","mother","Horae · mother","Which Titaness bore Zeus the Horae: Eunomia (Order), Dike (Justice) and Eirene (Peace)?","Themis","Hesiod, Theogony 901–903"],
+["fam","mother","Charites · mother","Which Oceanid is the mother of the three Charites (Graces) by Zeus?","Eurynome","Hesiod, Theogony 907–911"],
+["fam","consort","Zeus · first wife","Who was Zeus's first wife, whom he swallowed when she was pregnant?","Metis","Hesiod, Theogony 886–900","Gaia and Uranus had warned that her son would overthrow Zeus; Athena was born later from his head."],
+["fam","parents","Metis · parents","Metis, Zeus's first wife, is a daughter of which Titan couple?","Oceanus and Tethys","Hesiod, Theogony 358"],
+["fam","father","Pleiades · father","Which Titan is the father of the Pleiades?","Atlas","Hesiod, Works and Days 383; Apollodorus, Library 3.10.1"],
+["fam","mother","Pleiades · mother","Who is the mother of the Pleiades by Atlas, according to Apollodorus?","Pleione","Apollodorus, Library 3.10.1","Pleione is an Oceanid."],
+["fam","father","Calypso · father","Which Titan is the father of Calypso, the nymph who kept Odysseus on her island?","Atlas","Homer, Odyssey 1.50–54, 7.245"],
+["fam","father","Maia · father","Maia, mother of Hermes, is a daughter of which Titan?","Atlas","Hesiod, Theogony 938; Apollodorus, Library 3.10.1–2"],
+["fam","parents","Chiron · parents","Which couple are the parents of the wise centaur Chiron?","Cronus and Philyra","Apollodorus, Library 1.2.4; Apollonius of Rhodes, Argonautica 2.1231–1241","Cronus took the form of a horse when Rhea surprised them, which is why Chiron is half horse."],
+["fam","consort","Epimetheus · wife","Which first woman, made by Hephaestus on Zeus's orders, did Epimetheus accept as his wife?","Pandora","Hesiod, Works and Days 60–89"],
+["fam","child","Prometheus · son","Which son of Prometheus survived Zeus's flood in a chest with his wife?","Deucalion","Apollodorus, Library 1.7.2"],
+["fam","parents","Pyrrha · parents","Pyrrha, wife of Deucalion, is a daughter of which couple?","Epimetheus and Pandora","Apollodorus, Library 1.7.2"],
+["fam","consort","Eos · Tithonus","Which Trojan prince did Eos (Dawn) carry off, then ask Zeus to make immortal, forgetting to ask for eternal youth?","Tithonus","Homeric Hymn to Aphrodite 218–238"],
+["fam","father","Memnon · father","Who is the father of Memnon, king of the Ethiopians, by Eos (Dawn)?","Tithonus","Hesiod, Theogony 984–985"],
+["fam","consort","Selene · Endymion","Which sleeper did Selene (Moon) love, bearing him fifty daughters according to Pausanias?","Endymion","Apollodorus, Library 1.7.5; Pausanias 5.1.4"],
+["fam","father","Circe · father","Which god is the father of the sorceress Circe?","Helios","Homer, Odyssey 10.135–139; Hesiod, Theogony 956–957","Her mother is the Oceanid Perse."],
+["fam","child","Helios · Aeetes","Which king of Colchis, father of Medea, is a son of Helios?","Aeetes","Hesiod, Theogony 956–958; Homer, Odyssey 10.137"],
+["fam","child","Helios · Pasiphae","Which daughter of Helios married Minos and bore the Minotaur after mating with a bull?","Pasiphae","Apollodorus, Library 3.1.2–4"],
+["fam","child","Helios · Phaethon","Which son of Helios lost control of his father's sun chariot and was struck down by Zeus?","Phaethon","Ovid, Metamorphoses 1.750–2.328"],
+["fam","mother","Phaethon · mother","Who is the mother of Phaethon by Helios, according to Ovid?","Clymene","Ovid, Metamorphoses 1.750–764"],
+["fam","child","Asteria · Delos","Which Titaness, sister of Leto, leapt into the sea to escape Zeus and became the island later called Delos?","Asteria","Apollodorus, Library 1.4.1; Callimachus, Hymn 4.36–40"],
+// ---------- Olympians ----------
+["fam","consort","Zeus · wife","Which goddess is the last wife of Zeus, the mother of Hebe, Ares and Eileithyia?","Hera","Hesiod, Theogony 921–923"],
+["fam","mother","Athena · mother","According to Hesiod, who is the mother of Athena?","Metis","Hesiod, Theogony 886–900, 924–926"],
+["fam","father","Athena · birth","From whose head was Athena born?","Zeus","Hesiod, Theogony 924–926; Homeric Hymn 28"],
+["fam","child","Athena · axe","According to Pindar, which god split Zeus's head with a bronze axe so that Athena could leap out?","Hephaestus","Pindar, Olympian 7.35–38","Euripides (Ion 452–457) gives the role to Prometheus."],
+["fam","parents","Apollo · parents","Who are the parents of the twins Apollo and Artemis?","Zeus and Leto","Hesiod, Theogony 918–920; Homeric Hymn to Apollo 1–18"],
+["fam","parents","Hermes · parents","Who are the parents of Hermes?","Zeus and Maia","Hesiod, Theogony 938–939; Homeric Hymn to Hermes 1–7"],
+["fam","parents","Dionysus · parents","Who are the parents of Dionysus?","Zeus and Semele","Hesiod, Theogony 940–942; Homer, Iliad 14.325"],
+["fam","father","Dionysus · thigh","After Semele died, in whose thigh was the unborn Dionysus sewn until birth?","Zeus","Euripides, Bacchae 88–98; Apollodorus, Library 3.4.3"],
+["fam","father","Semele · father","Semele, mother of Dionysus, is a daughter of which founder of Thebes?","Cadmus","Hesiod, Theogony 975–978"],
+["fam","parents","Harmonia · parents","Harmonia, wife of the founder of Thebes Cadmus, is a daughter of which couple?","Ares and Aphrodite","Hesiod, Theogony 933–937, 975"],
+["fam","child","Ares · sons","Which two sons, Fear and Terror, did Aphrodite bear to Ares?","Phobos and Deimos","Hesiod, Theogony 933–936"],
+["fam","parents","Ares · parents","Who are the parents of Ares?","Zeus and Hera","Hesiod, Theogony 921–923; Homer, Iliad 5.892–896"],
+["fam","child","Hera · Eileithyia","Which goddess of childbirth is a daughter of Zeus and Hera?","Eileithyia","Hesiod, Theogony 921–923"],
+["fam","child","Hera · Hebe","Which goddess of youth, daughter of Zeus and Hera, became the wife of Heracles on Olympus?","Hebe","Hesiod, Theogony 921–923, 950–955; Homer, Odyssey 11.601–604"],
+["fam","mother","Hephaestus · mother (Hesiod)","According to Hesiod, who bore Hephaestus without a father, in rivalry with Zeus?","Hera","Hesiod, Theogony 927–929"],
+["fam","parents","Hephaestus · parents (Homer)","According to Homer, who are the parents of Hephaestus?","Zeus and Hera","Homer, Iliad 1.571–579; Homer, Odyssey 8.312"],
+["fam","consort","Hephaestus · wife (Odyssey)","Who is the wife of Hephaestus in the Odyssey, caught in bed with Ares in his net?","Aphrodite","Homer, Odyssey 8.266–366",null,["Aglaea","Charis"]],
+["fam","consort","Hephaestus · wife (Hesiod)","According to Hesiod, which goddess, the youngest of the Charites (Graces), is the wife of Hephaestus?","Aglaea","Hesiod, Theogony 945–946","In Iliad 18.382–383 his wife is called simply Charis; in the Odyssey it is Aphrodite.",["Aphrodite","Charis"]],
+["fam","consort","Aphrodite · Anchises","Which Trojan herdsman did Aphrodite sleep with on Mount Ida, becoming the mother of Aeneas?","Anchises","Homeric Hymn to Aphrodite 45–199; Hesiod, Theogony 1008–1010; Homer, Iliad 2.819–821"],
+["fam","child","Aphrodite · Cupid","In Ovid, which god is the son of Venus (Aphrodite), who tells him to shoot Dis (Hades) with an arrow?","Eros","Ovid, Metamorphoses 5.363–379","Ovid calls him Cupid."],
+["fam","child","Hermes · Hermaphroditus","Which child of Hermes and Aphrodite was merged into one body with the nymph Salmacis?","Hermaphroditus","Ovid, Metamorphoses 4.285–388"],
+["fam","child","Hermes · Pan","Which goat-footed, horned god is a son of Hermes, according to Homeric Hymn 19?","Pan","Homeric Hymn 19 (to Pan) 27–47","His mother is a daughter of Dryops; she ran away in fright at the sight of the baby."],
+["fam","parents","Persephone · parents","Who are the parents of Persephone?","Zeus and Demeter","Hesiod, Theogony 912–914; Homeric Hymn to Demeter 1–3"],
+["fam","consort","Hades · wife","Whom did Hades seize and carry off to the underworld to be his wife, with Zeus's consent?","Persephone","Homeric Hymn to Demeter 1–21; Hesiod, Theogony 913–914"],
+["fam","consort","Poseidon · wife","Which Nereid is the wife of Poseidon and mother of Triton?","Amphitrite","Hesiod, Theogony 930–933"],
+["fam","child","Poseidon · Triton","Which sea god, who lives in a golden house in the deep, is the son of Poseidon and Amphitrite?","Triton","Hesiod, Theogony 930–933"],
+["fam","child","Poseidon · Polyphemus","Which Cyclops is the son of Poseidon and the nymph Thoosa?","Polyphemus","Homer, Odyssey 1.68–73"],
+["fam","child","Poseidon · Pegasus","Which winged horse sprang from the neck of Medusa, after Poseidon had lain with her?","Pegasus","Hesiod, Theogony 276–281","Chrysaor sprang out with him. Ovid (Metamorphoses 4.794–803) says Poseidon raped Medusa in Athena's temple."],
+["fam","child","Demeter · Plutus","Which god of wealth is a son of Demeter and the mortal Iasion, conceived in a thrice-ploughed field in Crete?","Plutus","Hesiod, Theogony 969–974; Homer, Odyssey 5.125–128","In the Odyssey Zeus kills Iasion with a thunderbolt for it."],
+["fam","consort","Hestia · suitors","Which goddess refused both Poseidon and Apollo as suitors and swore by Zeus's head to stay a virgin forever?","Hestia","Homeric Hymn to Aphrodite 21–32"],
+["fam","consort","Dionysus · wife","Which daughter of Minos did Dionysus make his wife, after Theseus left her behind?","Ariadne","Hesiod, Theogony 947–949; Ovid, Metamorphoses 8.172–182"],
+["fam","child","Apollo · Asclepius","Which healer is the son of Apollo and Coronis, cut from his mother's body on her funeral pyre?","Asclepius","Pindar, Pythian 3.8–46; Homeric Hymn 16"],
+["fam","mother","Orpheus · mother","Which Muse is the mother of the singer Orpheus, according to Apollodorus?","Calliope","Apollodorus, Library 1.3.2","His father is Oeagrus, or by some accounts Apollo."],
+["fam","child","Athena · Erichthonius","Which early king of Athens was born when Hephaestus's semen, wiped off Athena's thigh, fell on the earth?","Erichthonius","Apollodorus, Library 3.14.6","Hephaestus had tried to rape Athena; she escaped, and raised the child in secret."],
+// ---------- famous children of the gods ----------
+["fam","mother","Heracles · mother","Who is the mortal mother of Heracles by Zeus?","Alcmene","Hesiod, Theogony 943–944; Homer, Iliad 14.323–324"],
+["fam","mother","Perseus · mother","Who is the mother of Perseus by Zeus?","Danae","Homer, Iliad 14.319–320; Apollodorus, Library 2.4.1","Zeus reached her in her bronze chamber as a shower of gold."],
+["fam","mother","Minos · mother","Who bore Minos and Rhadamanthys to Zeus?","Europa","Homer, Iliad 14.321–322; Apollodorus, Library 3.1.1"],
+["fam","mother","Helen · mother","According to Apollodorus, which queen of Sparta bore Helen to Zeus, who came to her as a swan?","Leda","Apollodorus, Library 3.10.7","Apollodorus also reports a version in which Nemesis is Helen's mother and Leda only raised her.",["Nemesis"]],
+["fam","father","Theseus · divine father","Besides the Athenian king Aegeus, which god is named as the father of Theseus?","Poseidon","Bacchylides 17; Apollodorus, Library 3.15.7","Both lay with Theseus's mother Aethra in the same night."],
+["fam","mother","Achilles · mother","Which sea goddess, daughter of Nereus, is the mother of Achilles?","Thetis","Homer, Iliad 18.35–38, 18.429–441"],
+["fam","consort","Thetis · husband","Which mortal was Thetis forced to marry, against her will, by Zeus?","Peleus","Homer, Iliad 18.429–434"],
+["fam","mother","Asclepius · mother","Who is the mother of Asclepius by Apollo?","Coronis","Pindar, Pythian 3.8–46; Homeric Hymn 16"],
+["fam","mother","Hermes · mother","Which daughter of Atlas bore Hermes in a cave on Mount Cyllene?","Maia","Homeric Hymn to Hermes 1–7"],
+["fam","mother","Dionysus · mother","Which mortal daughter of Cadmus was burned up when Zeus showed himself to her in his full glory?","Semele","Apollodorus, Library 3.4.3; Ovid, Metamorphoses 3.253–315"],
+];
+// Attribute cards: [deck, rel, label, question, answer, sources, note, exclude]
+const QA=[
+// ---------- Zeus ----------
+["attr","symbol","Zeus · thunderbolt","Which god received thunder and the lightning bolt from the Cyclopes, after freeing them from their bonds?","Zeus","Hesiod, Theogony 139–141, 501–506; Apollodorus, Library 1.2.1"],
+["attr","animal","Zeus · eagle","Which god's 'own messenger', the eagle, is 'the dearest of birds to him and the strongest'?","Zeus","Homer, Iliad 24.310–321"],
+["attr","animal","Zeus · Ganymede","Which god changed into an eagle to carry off the Trojan boy Ganymede?","Zeus","Ovid, Metamorphoses 10.155–161","In Homer (Iliad 20.232–235) the gods take Ganymede up to be Zeus's cupbearer."],
+["attr","animal","Zeus · bull","Which god took the form of a white bull to carry Europa across the sea to Crete?","Zeus","Ovid, Metamorphoses 2.836–875; Apollodorus, Library 3.1.1"],
+["attr","plant","Zeus · oak","Whose will was heard from a tall oak at his oracle of Dodona?","Zeus","Homer, Odyssey 14.327–328, 19.296–297; Herodotus 2.55"],
+["attr","epithet","Zeus · cloud-gatherer","Which god does Homer call nephelegereta, 'cloud-gatherer'?","Zeus","Homer, Iliad 1.511, 1.560"],
+["attr","epithet","Zeus · aegis-bearing","Which god does Homer call aigiochos, 'aegis-bearing', also in the formula for Athena 'daughter of …'?","Zeus","Homer, Iliad 1.202, 2.157",null,["Athena"]],
+["attr","epithet","Zeus · father","Which god does Homer call 'father of men and gods'?","Zeus","Homer, Iliad 1.544; Hesiod, Theogony 47"],
+["attr","symbol","Zeus · two jars","Which god keeps two jars on his threshold, one of evils and one of blessings, which he hands out to mortals?","Zeus","Homer, Iliad 24.527–533"],
+["attr","symbol","Zeus · scales","Which god lifts golden scales to weigh the death of Achilles against that of Hector?","Zeus","Homer, Iliad 22.208–213"],
+// ---------- Hera ----------
+["attr","epithet","Hera · white-armed","Which goddess does Homer most often call leukolenos, 'white-armed'?","Hera","Homer, Iliad 1.55, 1.195"],
+["attr","epithet","Hera · cow-eyed","Which goddess does Homer call boopis, 'cow-eyed' or 'ox-eyed'?","Hera","Homer, Iliad 1.551, 1.568"],
+["attr","place","Hera · three cities","Which goddess says that Argos, Sparta and Mycenae are the three cities dearest to her?","Hera","Homer, Iliad 4.51–52"],
+["attr","animal","Hera · peacock","Into whose sacred bird's tail were the hundred eyes of Argus set after Hermes killed him?","Hera","Ovid, Metamorphoses 1.720–723"],
+["attr","animal","Hera · cuckoo","On whose sceptre in the Heraion near Argos sat a cuckoo, the bird Zeus became when he courted her?","Hera","Pausanias 2.17.4","Her statue by Polyclitus also held a pomegranate, which Pausanias declines to explain."],
+["attr","myth","Hera · Argus","Which goddess set hundred-eyed Argus to guard Io after Io had been changed into a cow?","Hera","Ovid, Metamorphoses 1.622–688; Apollodorus, Library 2.1.3"],
+// ---------- Poseidon ----------
+["attr","symbol","Poseidon · trident","Which god received the trident from the Cyclopes?","Poseidon","Apollodorus, Library 1.2.1","The same passage gives Zeus thunder and lightning and Hades a helmet."],
+["attr","epithet","Poseidon · earth-shaker","Which god does Homer call ennosigaios, 'earth-shaker'?","Poseidon","Homer, Iliad 7.455, 13.43"],
+["attr","epithet","Poseidon · dark-haired","Which god does Homer call kyanochaites, 'dark-haired', when Polyphemus prays to him?","Poseidon","Homer, Odyssey 9.528; Homer, Iliad 20.144"],
+["attr","place","Poseidon · Aegae","Whose golden palace stands deep in the sea at Aegae, from where his bronze-hoofed horses draw him over the waves?","Poseidon","Homer, Iliad 13.17–31"],
+["attr","animal","Poseidon · horse","In Virgil's Georgics, which god first struck the earth with his trident and brought forth the neighing horse?","Poseidon","Virgil, Georgics 1.12–14","Virgil calls him Neptune."],
+["attr","myth","Poseidon · salt spring","Which god struck the Acropolis with his trident and made a salt-water spring in the contest for Athens?","Poseidon","Herodotus 8.55; Apollodorus, Library 3.14.1"],
+["attr","animal","Poseidon · Cretan bull","Which god sent Minos a bull from the sea, which Minos then failed to sacrifice?","Poseidon","Apollodorus, Library 3.1.3–4"],
+// ---------- Hades and Persephone ----------
+["attr","symbol","Hades · cap","Which god owns the cap that makes its wearer invisible, which Athena puts on in Iliad 5?","Hades","Homer, Iliad 5.844–845; Apollodorus, Library 1.2.1"],
+["attr","epithet","Hades · Polydegmon","Which god is called Polydegmon, 'receiver of many', in the Homeric Hymn to Demeter?","Hades","Homeric Hymn to Demeter 9, 17"],
+["attr","animal","Hades · Cerberus","Whose house in the underworld is guarded by a fearful dog that fawns on those who enter but devours those who try to leave?","Hades","Hesiod, Theogony 767–774; Homer, Iliad 8.366–368"],
+["attr","epithet","Hades · Plouton","Which god does Plato's Socrates say is called Plouton, because wealth comes up from below the earth?","Hades","Plato, Cratylus 403a"],
+["attr","plant","Persephone · pomegranate","Which goddess ate a pomegranate seed in the underworld, which bound her to return there every year?","Persephone","Homeric Hymn to Demeter 371–374, 411–413"],
+["attr","plant","Persephone · narcissus","Which goddess was seized while reaching for a narcissus that Gaia grew as a lure?","Persephone","Homeric Hymn to Demeter 5–18"],
+// ---------- Athena ----------
+["attr","epithet","Athena · glaukopis","Which goddess does Homer call glaukopis, 'grey-eyed' or 'owl-eyed'?","Athena","Homer, Iliad 1.206; Homer, Odyssey 1.44"],
+["attr","epithet","Athena · Tritogeneia","Which goddess does Homer call Tritogeneia, a name of uncertain meaning?","Athena","Homer, Iliad 4.515, 8.39; Hesiod, Theogony 924"],
+["attr","animal","Athena · owl","In Aristophanes' Birds, Zeus has an eagle on his head as his bird and Apollo a hawk. Which goddess has an owl?","Athena","Aristophanes, Birds 514–516"],
+["attr","plant","Athena · olive","Which goddess made the first olive tree grow on the Acropolis in the contest for Athens?","Athena","Herodotus 8.55; Apollodorus, Library 3.14.1"],
+["attr","symbol","Athena · aegis","Which goddess throws the tasselled aegis, with the Gorgon's head on it, around her shoulders when arming in Iliad 5?","Athena","Homer, Iliad 5.733–742",null,["Zeus"]],
+["attr","symbol","Athena · Gorgon's head","According to Apollodorus, who received Medusa's head from Perseus and set it in the middle of her shield?","Athena","Apollodorus, Library 2.4.3"],
+["attr","symbol","Athena · bridle","Which goddess gave Bellerophon a golden bridle in a dream, so that he could tame Pegasus?","Athena","Pindar, Olympian 13.63–82"],
+["attr","myth","Athena · Arachne","Which goddess of weaving turned the weaver Arachne into a spider?","Athena","Ovid, Metamorphoses 6.1–145"],
+["attr","place","Athena · Promachos","Whose bronze statue on the Acropolis, by Phidias, had a spear tip and helmet crest visible to sailors coming from Sunium?","Athena","Pausanias 1.28.2"],
+// ---------- Apollo ----------
+["attr","epithet","Apollo · silver bow","Which god does Homer call argyrotoxos, 'of the silver bow'?","Apollo","Homer, Iliad 1.37, 1.49",null,["Artemis"]],
+["attr","epithet","Apollo · Smintheus","Which god does the priest Chryses address as Smintheus in Iliad 1?","Apollo","Homer, Iliad 1.37–42","The name is usually linked to sminthos, mouse."],
+["attr","epithet","Apollo · far-shooter","Which god does Homer call hekebolos, 'far-shooter'?","Apollo","Homer, Iliad 1.14, 1.21",null,["Artemis"]],
+["attr","myth","Apollo · plague","Which god shot arrows into the Greek camp at Troy for nine days, first at mules and dogs, then at men?","Apollo","Homer, Iliad 1.43–53"],
+["attr","plant","Apollo · laurel","Which god took the laurel as his tree after Daphne was changed into one?","Apollo","Ovid, Metamorphoses 1.452–567; Virgil, Eclogues 7.62"],
+["attr","animal","Apollo · dolphin","Which god took the form of a dolphin to steer a Cretan ship to Crisa, making the sailors his priests at Delphi?","Apollo","Homeric Hymn to Apollo 388–501"],
+["attr","animal","Apollo · swan","In Homeric Hymn 21, of which god does the swan sing with its clear voice?","Apollo","Homeric Hymn 21.1–4"],
+["attr","animal","Apollo · raven","Which god turned his white raven black for telling him that Coronis was unfaithful?","Apollo","Ovid, Metamorphoses 2.531–632"],
+["attr","myth","Apollo · Python","Which god killed the she-dragon at Pytho, whose rotting gave the place its name?","Apollo","Homeric Hymn to Apollo 300–374"],
+["attr","plant","Apollo · hyacinth","From the blood of which god's beloved Hyacinthus did the hyacinth flower grow?","Apollo","Ovid, Metamorphoses 10.162–219"],
+["attr","myth","Apollo · Admetus","Which god served the mortal king Admetus as a herdsman, as punishment from Zeus?","Apollo","Euripides, Alcestis 1–9"],
+// ---------- Artemis ----------
+["attr","epithet","Artemis · mistress of animals","Which goddess does Homer call potnia theron, 'mistress of wild beasts'?","Artemis","Homer, Iliad 21.470"],
+["attr","epithet","Artemis · golden arrows","Which goddess does Homer call khryselakatos, 'of the golden shaft'?","Artemis","Homer, Iliad 16.183, 20.70","The word can also mean 'of the golden distaff'.",["Apollo"]],
+["attr","animal","Artemis · hind","To which goddess was the golden-horned Ceryneian hind sacred?","Artemis","Pindar, Olympian 3.29–30; Apollodorus, Library 2.5.3"],
+["attr","animal","Artemis · deer chariot","Which goddess caught four golden-horned deer to draw her chariot, according to Callimachus?","Artemis","Callimachus, Hymn 3.98–112"],
+["attr","animal","Artemis · Actaeon","Which goddess turned Actaeon into a stag after he saw her bathing, so that his own dogs tore him apart?","Artemis","Ovid, Metamorphoses 3.138–252"],
+["attr","animal","Artemis · boar","Which goddess sent the Calydonian boar because King Oeneus forgot her at his harvest sacrifice?","Artemis","Homer, Iliad 9.533–549"],
+["attr","myth","Artemis · Iphigenia","Which goddess demanded the sacrifice of Iphigenia at Aulis, then put a deer in her place?","Artemis","Euripides, Iphigenia in Tauris 6–30"],
+// ---------- Hermes ----------
+["attr","symbol","Hermes · wand","Which god carries a golden wand with which he lulls men to sleep and leads the souls of the dead?","Hermes","Homer, Odyssey 24.1–10; Homer, Odyssey 5.47–48"],
+["attr","symbol","Hermes · sandals","Which god ties on 'immortal golden sandals' that carry him over sea and land with the wind?","Hermes","Homer, Odyssey 5.44–46; Homer, Iliad 24.340–342"],
+["attr","symbol","Hermes · lyre","Which god made the first lyre from the shell of a tortoise on the day he was born?","Hermes","Homeric Hymn to Hermes 20–61"],
+["attr","epithet","Hermes · Argeiphontes","Which god does Homer call Argeiphontes, traditionally 'slayer of Argus'?","Hermes","Homer, Iliad 2.103; Homer, Odyssey 1.38","The meaning of the epithet is debated."],
+["attr","epithet","Hermes · thieves","Which god does Apollo call 'leader of thieves', after he stole fifty cows on his first day?","Hermes","Homeric Hymn to Hermes 68–141, 292"],
+["attr","plant","Hermes · moly","Which god gave Odysseus the herb moly to protect him against Circe's drugs?","Hermes","Homer, Odyssey 10.277–306"],
+["attr","symbol","Hermes · herms","Whose images, square stone pillars with a carved head that stood at Athenian doors and shrines, were mutilated in one night in 415 BC?","Hermes","Thucydides 6.27"],
+// ---------- Aphrodite ----------
+["attr","epithet","Aphrodite · laughter-loving","Which goddess do Homer and Hesiod call philommeides, 'laughter-loving'?","Aphrodite","Homer, Iliad 3.424; Hesiod, Theogony 200"],
+["attr","epithet","Aphrodite · Cytherea","Which goddess does Hesiod call Cytherea and Cyprogenes, after the islands she reached from the sea?","Aphrodite","Hesiod, Theogony 192–200"],
+["attr","symbol","Aphrodite · kestos","Whose embroidered strap, holding love, desire and seduction, does Hera borrow to seduce Zeus?","Aphrodite","Homer, Iliad 14.214–223"],
+["attr","animal","Aphrodite · sparrows","In Sappho's prayer, whose golden chariot is drawn by swift sparrows down from heaven?","Aphrodite","Sappho, fr. 1.9–12"],
+["attr","plant","Aphrodite · myrtle","Which goddess's plant is the myrtle, in Virgil's line that gives the poplar to Heracles, the vine to Bacchus and the laurel to Phoebus?","Aphrodite","Virgil, Eclogues 7.61–62","Virgil names her Venus."],
+["attr","symbol","Aphrodite · golden apple","To which goddess did Paris give the golden apple meant for the most beautiful?","Aphrodite","Apollodorus, Epitome 3.2; Homer, Iliad 24.25–30"],
+// ---------- Ares ----------
+["attr","epithet","Ares · bane of mortals","Which god does Athena call brotoloigos, 'bane of mortals', blood-stained, stormer of walls?","Ares","Homer, Iliad 5.31, 5.455"],
+["attr","animal","Ares · horses","Which god orders Deimos and Phobos (Terror and Fear) to yoke his horses when he hears his son Ascalaphus has been killed?","Ares","Homer, Iliad 15.110–120"],
+["attr","place","Ares · grove","In whose sacred grove did the Golden Fleece hang at Colchis, guarded by a serpent?","Ares","Apollonius of Rhodes, Argonautica 2.404–407"],
+["attr","animal","Ares · Theban serpent","Which god's serpent guarded the spring at Thebes that Cadmus killed, after which Cadmus had to serve him for a year?","Ares","Apollodorus, Library 3.4.1–2; Ovid, Metamorphoses 3.31–32"],
+["attr","animal","Ares · birds","On which god's island did the Argonauts meet birds that shot their feathers like arrows?","Ares","Apollonius of Rhodes, Argonautica 2.1030–1089"],
+// ---------- Hephaestus ----------
+["attr","epithet","Hephaestus · lame","Which god does Homer call amphigueeis, usually understood as 'lame in both legs'?","Hephaestus","Homer, Iliad 1.607"],
+["attr","place","Hephaestus · Lemnos","Which god fell all day when Zeus threw him from Olympus, landing on Lemnos, the island dearest to him?","Hephaestus","Homer, Iliad 1.590–594; Homer, Odyssey 8.283–284"],
+["attr","symbol","Hephaestus · golden maids","Which god made golden handmaidens that can think and speak, to support him as he walks?","Hephaestus","Homer, Iliad 18.417–421"],
+["attr","symbol","Hephaestus · shield","Which god made the new armour and shield of Achilles at Thetis's request?","Hephaestus","Homer, Iliad 18.468–617"],
+["attr","myth","Hephaestus · Pandora","Which god formed the first woman, Pandora, from earth and water on Zeus's orders?","Hephaestus","Hesiod, Works and Days 60–63; Hesiod, Theogony 570–572"],
+["attr","myth","Hephaestus · chains","In Aeschylus, which god reluctantly nails Prometheus to a rock in the Caucasus?","Hephaestus","Aeschylus, Prometheus Bound 1–87"],
+// ---------- Demeter ----------
+["attr","symbol","Demeter · torches","Which goddess searched the earth for nine days with blazing torches, without eating or bathing?","Demeter","Homeric Hymn to Demeter 47–50",null,["Hecate"]],
+["attr","plant","Demeter · grain","In Iliad 5, which fair-haired goddess separates grain from chaff on the threshing floors with the wind?","Demeter","Homer, Iliad 5.499–502"],
+["attr","place","Demeter · Eleusis","Which goddess taught the kings of Eleusis her secret rites, the Mysteries?","Demeter","Homeric Hymn to Demeter 473–482"],
+["attr","myth","Demeter · Triptolemus","Which goddess gave Triptolemus a chariot drawn by winged dragons and wheat to sow across the world?","Demeter","Apollodorus, Library 1.5.2; Ovid, Metamorphoses 5.642–661"],
+["attr","myth","Demeter · ploughing","To which goddess, together with Zeus of the earth, does Hesiod tell farmers to pray when they start ploughing?","Demeter","Hesiod, Works and Days 465–469"],
+// ---------- Dionysus ----------
+["attr","symbol","Dionysus · thyrsus","Which god gives his followers the thyrsus, a fennel stalk wound with ivy, his 'ivy weapon'?","Dionysus","Euripides, Bacchae 25, 80–82"],
+["attr","epithet","Dionysus · Bromios","Which god is called Bromios, 'the roaring one', in Euripides' Bacchae?","Dionysus","Euripides, Bacchae 66, 84"],
+["attr","plant","Dionysus · pirates","Which god, captured by Tyrrhenian pirates, made a vine grow over the sail and became a lion on the ship?","Dionysus","Homeric Hymn 7 (to Dionysus) 1–57","The pirates leapt into the sea and became dolphins."],
+["attr","myth","Dionysus · Midas","Which god granted King Midas the wish that everything he touched would turn to gold?","Dionysus","Ovid, Metamorphoses 11.85–145"],
+["attr","symbol","Dionysus · crown","Which god set Ariadne's crown in the sky as a constellation?","Dionysus","Ovid, Metamorphoses 8.176–182"],
+// ---------- Hestia and others ----------
+["attr","place","Hestia · hearth","Which goddess sits at the centre of the house and receives the first and the last offering at every feast?","Hestia","Homeric Hymn to Aphrodite 29–32; Homeric Hymn 29.1–6"],
+["attr","symbol","Hestia · flame","Which goddess, Vesta to the Romans, is 'nothing other than living flame' in Ovid's Fasti?","Hestia","Ovid, Fasti 6.291"],
+["attr","symbol","Hecate · torch","Which goddess met Demeter holding a torch and told her she had heard Persephone's cries?","Hecate","Homeric Hymn to Demeter 51–61"],
+["attr","myth","Hecate · Medea","To which goddess does Medea pray for help with her drugs and spells?","Hecate","Euripides, Medea 395–397; Apollonius of Rhodes, Argonautica 3.477–478, 3.528–533"],
+["attr","myth","Hecate · honours","Which goddess does Hesiod praise at length, saying Zeus honoured her above all with a share of earth, sea and sky?","Hecate","Hesiod, Theogony 411–452"],
+["attr","epithet","Helios · sees all","Which god 'sees all and hears all', and told Hephaestus about Ares and Aphrodite?","Helios","Homer, Iliad 3.277; Homer, Odyssey 8.270–271, 8.302"],
+["attr","animal","Helios · cattle","Whose cattle did Odysseus's men kill and eat on the island of Thrinacia?","Helios","Homer, Odyssey 12.127–136, 12.260–419"],
+["attr","epithet","Eos · rosy-fingered","Which goddess does Homer call rhododaktylos, 'rosy-fingered'?","Eos","Homer, Odyssey 2.1; Homer, Iliad 1.477"],
+["attr","myth","Atlas · sky","Which Titan holds up the wide sky at the ends of the earth, near the Hesperides?","Atlas","Hesiod, Theogony 517–520"],
+["attr","plant","Prometheus · fennel","Which Titan stole fire and hid it in a hollow fennel stalk to bring it to mortals?","Prometheus","Hesiod, Theogony 565–567; Hesiod, Works and Days 50–52"],
+["attr","animal","Prometheus · eagle","Whose immortal liver did Zeus's eagle eat each day, while it grew back each night?","Prometheus","Hesiod, Theogony 521–525"],
+["attr","symbol","Cronus · sickle","Which Titan was given the jagged sickle of adamant that Gaia made?","Cronus","Hesiod, Theogony 160–181"],
+["attr","myth","Cronus · golden age","In whose reign did the golden race of men live without toil or grief, according to Hesiod?","Cronus","Hesiod, Works and Days 109–120"],
+["attr","epithet","Eros · loosener of limbs","Which god does Hesiod call lysimeles, 'loosener of limbs', the fairest of the immortals?","Eros","Hesiod, Theogony 120–122"],
+["attr","symbol","Eros · two arrows","Which god shot Apollo with a golden arrow that causes love and Daphne with a lead one that drives love away?","Eros","Ovid, Metamorphoses 1.452–474","Ovid calls him Cupid."],
+["attr","symbol","Pan · pipes","Which god made his reed pipe from the reeds into which the nymph Syrinx had been changed?","Pan","Ovid, Metamorphoses 1.689–712"],
+["attr","myth","Pan · Pheidippides","Which god called out to the runner Pheidippides on Mount Parthenion before the battle of Marathon?","Pan","Herodotus 6.105"],
+["attr","myth","Hebe · nectar","Which goddess pours the nectar for the gods on Olympus in Iliad 4?","Hebe","Homer, Iliad 4.1–4"],
+["attr","epithet","Iris · wind-footed","Which goddess does Homer call podenemos, 'wind-footed', as she carries Zeus's messages in the Iliad?","Iris","Homer, Iliad 2.786, 8.409",null,["Hermes"]],
+["attr","epithet","Thetis · silver-footed","Which sea goddess does Homer call argyropeza, 'silver-footed'?","Thetis","Homer, Iliad 1.538, 9.410"],
+];
+const Q=QF.concat(QA);
 const X={
 "Zeus":["After the Olympians defeated the Titans, Zeus swallowed his first wife Metis and then married Themis, Eurynome, Demeter, Mnemosyne, Leto and finally Hera. He fathered children with many goddesses and mortal women, among them Athena, Apollo, Artemis, Hermes, Dionysus, Heracles and Perseus. His main sanctuaries were Olympia, where the Olympic Games were held in his honour, and the oak oracle of Dodona.","Hesiod, Theogony 886–929; Homer, Odyssey 14.327–328; Pausanias 5.7–5.15"],
 "Hera":["Hera was raised by Oceanus and Tethys while Zeus fought the Titans. She had a famous sanctuary at Argos and on Samos, and in the Iliad she is the fiercest supporter of the Greeks. Her children with Zeus are Ares, Hebe and Eileithyia; Hesiod says she bore Hephaestus on her own, without a father, in anger at Zeus for producing Athena alone.","Homer, Iliad 4.51–52, 14.200–204; Hesiod, Theogony 921–929"],
@@ -1008,17 +1258,21 @@ const slug=s=>s.toLowerCase().normalize("NFD").replace(/[^a-z0-9]+/g,"-").replac
 const SG=[["homer","Homer (Iliad, Odyssey)"],["hymn","Homeric Hymns"],["hesiod","Hesiod"],["apollodorus","Apollodorus"],["ovid","Ovid"],["tragic","Tragedians"],["pindar","Pindar"],["apollonius","Apollonius of Rhodes"],["herodotus","Herodotus"],["virgil","Virgil"],["other","Other authors"]];
 const SK=SG.map(g=>g[0]),SN=Object.fromEntries(SG);
 const AU=[[/^Homeric Hymn/,"hymn"],[/^(Homer\b|Iliad|Odyssey)/,"homer"],[/^(Hesiod|Theogony|Works and Days|Shield)/,"hesiod"],[/^(Apollodorus|Epitome)/,"apollodorus"],[/^(Ovid|Fasti|Heroides|Metamorphoses)/,"ovid"],[/^(Aeschylus|Sophocles|Euripides)/,"tragic"],[/^Pindar/,"pindar"],[/^Apollonius/,"apollonius"],[/^Herodotus/,"herodotus"],[/^(Virgil|Georgics|Aeneid)/,"virgil"]];
-const OTHER=/^(Hyginus|Plutarch|Pausanias|Callimachus|Strabo|Diogenes|Simonides|Catullus|Horace|Athenaeus|Aristophanes|Apuleius|Plato|Cypria|Aethiopis|scholion|Liddell)/;
+const OTHER=/^(Sappho|Thucydides|Bacchylides|Theocritus|Hyginus|Plutarch|Pausanias|Callimachus|Strabo|Diogenes|Simonides|Catullus|Horace|Athenaeus|Aristophanes|Apuleius|Plato|Cypria|Aethiopis|scholion|Liddell)/;
 function groups(src){const g=new Set();let cur="other";for(const part of src.split(/;\s*/)){const t=part.trim();let hit=null;
  if(/^Apuleius/.test(t))hit="other";else for(const [re,k] of AU)if(re.test(t)){hit=k;break}
  if(!hit&&OTHER.test(t))hit="other";cur=hit||cur;g.add(cur)}return[...g]}
-const C=D.map(([c,n,d,f,s])=>({id:slug(n),c,n,d,f,s,g:groups(s)}));
-const BY=Object.fromEntries(C.map(x=>[x.id,x]));
+const C=D.map(([c,n,d,f,s])=>({id:slug(n),deck:"fig",c,n,d,f,s,g:groups(s)}));
+const QC=Q.map(([deck,rel,n,q,a,s,note,x])=>({id:"q-"+slug(n),deck,rel,n,q,a,s,note,x:x||[],g:groups(s)}));
+const ALL=C.concat(QC);
+const BY=Object.fromEntries(ALL.map(x=>[x.id,x]));
+const DECK={fig:"Figures",fam:"Family tree",attr:"Attributes"},DK=Object.keys(DECK);
+const DHINT={fig:"Gods, titans, heroes, monsters, nymphs and mortals: name or description.",fam:"Parents, partners and children of the major gods and titans. Where sources disagree, the question names its source.",attr:"Symbols, sacred animals and plants, and Homeric epithets of the major gods."};
 const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[m]));
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY="guess-the-god.v1";
-const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25}});
+const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{deck:"fig",cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25}});
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(blank(),j);if(!j.known)for(const id in S.st)if(S.st[id][1]>0)S.known[id]=1}}catch(e){}
 
@@ -1054,22 +1308,27 @@ async function connect(){
 }
 
 /* ---------- setup ---------- */
-$("fSrc").innerHTML=SG.map(([k,l])=>`<label><input type="checkbox" value="${k}" id="s-${k}"><span>${l} <small>${C.filter(x=>x.g.includes(k)).length}</small></span></label>`).join("");
+$("fSrc").innerHTML=SG.map(([k,l])=>`<label><input type="checkbox" value="${k}" id="s-${k}"><span>${l} <small id="sn-${k}"></small></span></label>`).join("");
+$("nFig").textContent=C.length;$("nFam").textContent=QC.filter(x=>x.deck==="fam").length;$("nAttr").textContent=QC.filter(x=>x.deck==="attr").length;
+const deckOf=p=>p.deck||"fig";
+const deckCards=p=>{const d=deckOf(p);return d==="fig"?C.filter(x=>p.cats.includes(x.c)):QC.filter(x=>x.deck===d)};
 $("srcAll").onclick=()=>{SK.forEach(k=>$("s-"+k).checked=true);readPrefs();avail();save()};
 $("srcNone").onclick=()=>{SK.forEach(k=>$("s-"+k).checked=false);readPrefs();avail();save()};
-const inPool=p=>C.filter(x=>p.cats.includes(x.c)&&x.g.some(g=>(p.srcs||SK).includes(g)));
+const inPool=p=>deckCards(p).filter(x=>x.g.some(g=>(p.srcs||SK).includes(g)));
 $("fCats").innerHTML=CK.map(k=>`<label><input type="checkbox" value="${k}" id="c-${k}"><span>${CAT[k]} <small>${C.filter(x=>x.c===k).length}</small></span></label>`).join("");
 function readPrefs(){const p=S.prefs;p.cats=CK.filter(k=>$("c-"+k).checked);p.srcs=SK.filter(k=>$("s-"+k).checked);
- for(const n of["dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}]:checked`);if(r)p[n]=n==="len"?+r.value:r.value}}
+ for(const n of["deck","dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}]:checked`);if(r)p[n]=n==="len"?+r.value:r.value}}
 function renderSetup(){const p=S.prefs;
- if(!p.srcs)p.srcs=SK.slice();CK.forEach(k=>$("c-"+k).checked=p.cats.includes(k));SK.forEach(k=>$("s-"+k).checked=p.srcs.includes(k));
- for(const n of["dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true}
+ if(!p.srcs)p.srcs=SK.slice();if(!p.deck)p.deck="fig";CK.forEach(k=>$("c-"+k).checked=p.cats.includes(k));SK.forEach(k=>$("s-"+k).checked=p.srcs.includes(k));
+ for(const n of["deck","dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true}
  avail();$("resume").hidden=!S.cur}
 function candidates(p){const inC=inPool(p);
  if(p.pool==="miss")return inC.filter(x=>{const s=S.st[x.id];return s&&s[0]>s[1]});return inC}
-function avail(){const p=S.prefs;const inC=inPool(p);const un=inC.filter(x=>!S.seen[x.id]).length;
+function avail(){const p=S.prefs;const fig=deckOf(p)==="fig";$("fsCats").hidden=$("fsDir").hidden=!fig;$("deckHint").textContent=DHINT[deckOf(p)];
+ const dc=deckCards(p);SK.forEach(k=>$("sn-"+k).textContent=dc.filter(x=>x.g.includes(k)).length);
+ const inC=inPool(p);const un=inC.filter(x=>!S.seen[x.id]).length;
  const ms=candidates(Object.assign({},p,{pool:"miss"})).length;
- $("avail").textContent=inC.length?`${inC.length} cards match your choice · ${un} not seen yet · ${ms} you have missed before`:"No cards match: choose at least one category and one source.";
+ $("avail").textContent=inC.length?`${inC.length} cards match your choice · ${un} not seen yet · ${ms} you have missed before`:(fig?"No cards match: choose at least one category and one source.":"No cards match: choose at least one source.");
  $("start").disabled=!inC.length||(p.pool==="miss"&&!ms)}
 document.querySelector("#setup").addEventListener("change",()=>{readPrefs();avail();save()});
 function build(p){let L=p.len||Infinity,ids;
@@ -1083,7 +1342,7 @@ function build(p){let L=p.len||Infinity,ids;
 function startGame(p,ids){
  if(S.cur&&S.cur.n)finish(true);
  ids=ids||build(p);if(!ids.length)return;
- S.cur={id:"g-"+Date.now(),cfg:{cats:p.cats.slice(),srcs:(p.srcs||SK).slice(),dir:p.dir,ans:p.ans,pool:p.pool,len:p.len},ids,
+ S.cur={id:"g-"+Date.now(),cfg:{deck:deckOf(p),cats:p.cats.slice(),srcs:(p.srcs||SK).slice(),dir:p.dir,ans:p.ans,pool:p.pool,len:p.len},ids,
   dirs:ids.map(()=>p.dir==="mix"?(Math.random()<.5?"n":"d"):p.dir),i:0,k:0,n:0,streak:0,res:[],ph:"q",opts:null,pick:null};
  save();show("play");renderCard()}
 $("start").onclick=()=>{readPrefs();startGame(S.prefs)};
@@ -1099,9 +1358,20 @@ function mcOpts(card,dir){const k=kind(card),o=C.filter(x=>x.id!==card.id);
  const tiers=[o.filter(x=>x.c===card.c&&kind(x)===k),o.filter(x=>x.c!==card.c&&kind(x)===k),o.filter(x=>x.c===card.c),o];
  const pick=[];for(const t of tiers)for(const x of shuf(t)){if(pick.length>=3)break;if(!pick.includes(x.id))pick.push(x.id)}
  return shuf(pick.concat(card.id))}
+const kindA=a=>GROUPS.has(a)||/^The /.test(a)?"group":/ and /.test(a)?"duo":"one";
+function qOpts(card){const k=kindA(card.a),bad=new Set([card.a,...card.x]),pick=[];
+ const fig=C.map(x=>x.n);
+ const ct=CN[card.a],sc=a=>!ct||CN[a]===ct,R=QC.filter(x=>x.deck===card.deck&&x.rel===card.rel).map(x=>x.a),Dk=QC.filter(x=>x.deck===card.deck).map(x=>x.a);
+ const tiers=[R.filter(sc),Dk.filter(sc),R,Dk,QC.map(x=>x.a),fig.filter(sc),fig];
+ for(const t of tiers){for(const a of shuf(t))if(pick.length<3&&kindA(a)===k&&!bad.has(a)&&!pick.includes(a))pick.push(a)}
+ for(const a of shuf(fig))if(pick.length<3&&!bad.has(a)&&!pick.includes(a))pick.push(a);
+ return shuf(pick.concat(card.a))}
+const CN=Object.fromEntries(C.map(x=>[x.n,x.c]));
+const keyOf=x=>x.deck==="fig"?x.id:x.a;
 function renderCard(){const g=S.cur;if(!g)return show("setup");
  const x=BY[g.ids[g.i]],dir=g.dirs[g.i];
  if(!x){g.i++;return g.i<g.ids.length?renderCard():finish()}
+ if(x.deck!=="fig")return renderQ(g,x);
  $("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`;$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
  $("fr").innerHTML=`<div class="cat">${CAT[x.c]}</div>`+(dir==="n"
   ?`<h2 class="nm">${esc(x.n)}</h2><p class="q">Who or what is this?</p>`
@@ -1122,6 +1392,23 @@ function renderCard(){const g=S.cur;if(!g)return show("setup");
   :g.ph==="r"?`<div class="btns" style="justify-content:center"><button class="b" id="yes">I knew it</button><button class="b alt" id="no">I missed it</button></div><p class="keys">Keys: 1 knew it, 2 missed it.</p>`
   :verdict(g)+`<div class="btns" style="justify-content:center"><button class="b" id="next">${g.i+1<g.ids.length?"Next card":"See result"}</button></div><p class="keys">Keys: Enter for next card.</p>`}
  const f=A.querySelector("#next,#rev,#yes");if(f&&document.activeElement&&document.activeElement!==document.body)f.focus({preventScroll:true})}
+function renderQ(g,x){
+ $("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`;$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
+ $("fr").innerHTML=`<div class="cat">${DECK[x.deck]}</div><p class="dsc">${esc(x.q)}</p><p class="q">Give the answer.</p>`;
+ $("bk").innerHTML=g.ph==="q"?"":`<div class="cat">${DECK[x.deck]}</div><p class="q">${esc(x.q)}</p><h2 class="nm">${esc(x.a)}</h2>`+
+  (x.note?`<p class="fact"><b>Note</b>${esc(x.note)}</p>`:"")+`<p class="src">Sources: ${esc(x.s)}</p>`;
+ const cd=$("card");
+ if(g.ph==="q"&&cd.classList.contains("flip")){cd.style.transition="none";cd.classList.remove("flip");void cd.offsetWidth;cd.style.transition=""}
+ else cd.classList.toggle("flip",g.ph!=="q");
+ const A=$("ans"),nx=`<div class="btns" style="justify-content:center"><button class="b" id="next">${g.i+1<g.ids.length?"Next card":"See result"}</button></div>`;
+ if(g.cfg.ans==="mc"){if(!g.opts){g.opts=qOpts(x);save()}
+  A.innerHTML=g.opts.map((a,j)=>{let cl="";if(g.ph==="d"){if(a===x.a)cl="ok";else if(a===g.pick)cl="no"}
+   return`<button class="choice ${cl}" data-id="${esc(a)}" ${g.ph==="d"?"disabled":""}><span class="k">${j+1}</span>${esc(a)}</button>`}).join("")+
+   (g.ph==="d"?verdict(g)+nx:"")+`<p class="keys">Keys: 1–4 to answer, Enter for next card.</p>`}
+ else{A.innerHTML=g.ph==="q"?`<div class="btns" style="justify-content:center"><button class="b" id="rev">Reveal</button></div><p class="keys">Keys: Space to reveal.</p>`
+  :g.ph==="r"?`<div class="btns" style="justify-content:center"><button class="b" id="yes">I knew it</button><button class="b alt" id="no">I missed it</button></div><p class="keys">Keys: 1 knew it, 2 missed it.</p>`
+  :verdict(g)+nx+`<p class="keys">Keys: Enter for next card.</p>`}
+ const f=A.querySelector("#next,#rev,#yes");if(f&&document.activeElement&&document.activeElement!==document.body)f.focus({preventScroll:true})}
 function line(ok){const k=ok?"ok":"no",L=LINES[k],w=Math.random()<.45?0:1,P=L[w],bk=KEY+".lines",b=(()=>{try{return JSON.parse(localStorage.getItem(bk)||"{}")}catch(e){return{}}})(),q=k+w;
  let a=(b[q]||[]).filter(i=>i<P.length);if(!a.length){a=P.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
  const r=P[a.pop()];b[q]=a;try{localStorage.setItem(bk,JSON.stringify(b))}catch(e){}return r}
@@ -1133,42 +1420,44 @@ function next(){const g=S.cur;g.i++;g.ph="q";g.opts=null;g.pick=null;if(g.i>=g.i
 $("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=S.cur;
  if(b.id==="rev"){g.ph="r";save();renderCard()}
  else if(b.id==="yes")judge(true);else if(b.id==="no")judge(false);else if(b.id==="next")next();
- else if(b.dataset.id&&g.ph==="q"){g.pick=b.dataset.id;judge(b.dataset.id===g.ids[g.i])}});
+ else if(b.dataset.id&&g.ph==="q"){g.pick=b.dataset.id;judge(b.dataset.id===keyOf(BY[g.ids[g.i]]))}});
 document.addEventListener("keydown",e=>{if(!$("ctx").hidden){if(e.key==="Escape"){e.preventDefault();closeCtx()}return}
  if($("play").hidden||!S.cur||e.ctrlKey||e.metaKey||e.altKey)return;
  if(e.target.closest&&e.target.closest("input"))return;const g=S.cur;
  if(g.ph==="d"&&(e.key==="Enter"||e.key===" "||e.key==="n")){e.preventDefault();next();return}
- if(g.cfg.ans==="mc"&&g.ph==="q"&&/^[1-4]$/.test(e.key)){const id=g.opts[+e.key-1];if(id){g.pick=id;judge(id===g.ids[g.i])}return}
+ if(g.cfg.ans==="mc"&&g.ph==="q"&&/^[1-4]$/.test(e.key)){const id=g.opts[+e.key-1];if(id){g.pick=id;judge(id===keyOf(BY[g.ids[g.i]]))}return}
  if(g.cfg.ans==="self"){if(g.ph==="q"&&(e.key===" "||e.key==="Enter")){e.preventDefault();g.ph="r";save();renderCard()}
   else if(g.ph==="r"&&e.key==="1")judge(true);else if(g.ph==="r"&&e.key==="2")judge(false)}});
 $("quit").onclick=()=>finish();
-let lastMiss=[];
+let lastMiss=[],lastDeck="fig";
+const missLi=id=>{const x=BY[id];return x.deck==="fig"?`<li><b>${esc(x.n)}</b>: ${esc(x.d)}</li>`:`<li>${esc(x.q)} <b>${esc(x.a)}</b></li>`};
 function finish(silent){const g=S.cur;S.cur=null;
  if(g&&g.n){const miss=g.ids.filter((id,j)=>g.res[j]===0);
-  const rec={id:g.id,d:Date.now(),cfg:g.cfg,n:g.n,k:g.k,total:g.ids.length,miss};S.games.push(rec);pushGame(rec);lastMiss=miss;
+  const rec={id:g.id,d:Date.now(),cfg:g.cfg,n:g.n,k:g.k,total:g.ids.length,miss};S.games.push(rec);pushGame(rec);lastMiss=miss;lastDeck=g.cfg.deck||"fig";
   if(!silent){$("eScore").textContent=`${g.k} / ${g.n}`;
    $("eInfo").textContent=`${Math.round(100*g.k/g.n)}% correct${g.n<g.ids.length?` · stopped after ${g.n} of ${g.ids.length} cards`:""}.`;
-   $("eMiss").innerHTML=miss.length?`<h3>Missed this game</h3><ul class="mlist">${miss.map(id=>`<li><b>${esc(BY[id].n)}</b>: ${esc(BY[id].d)}</li>`).join("")}</ul>`:`<p>No mistakes.</p>`;
+   $("eMiss").innerHTML=miss.length?`<h3>Missed this game</h3><ul class="mlist">${miss.filter(id=>BY[id]).map(missLi).join("")}</ul>`:`<p>No mistakes.</p>`;
    $("practice").hidden=!miss.length;save();renderSide();show("end");return}}
  save();renderSide();if(!silent)show("setup")}
 $("again").onclick=()=>show("setup");
-$("practice").onclick=()=>{const p=Object.assign({},S.prefs);startGame(p,shuf(lastMiss))};
+$("practice").onclick=()=>{const p=Object.assign({},S.prefs,{deck:lastDeck});startGame(p,shuf(lastMiss))};
 
 /* ---------- side panel ---------- */
 const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{day:"numeric",month:"short"})+" "+d.toLocaleTimeString(undefined,{hour:"2-digit",minute:"2-digit"})};
 const DIRN={mix:"Mixed",n:"Name → description",d:"Description → name"};
-function renderSide(){const kn=C.filter(x=>S.known[x.id]).length;$("kN").textContent=kn;$("kT").textContent=C.length;
- $("kProg").innerHTML=CK.map(k=>{const L=C.filter(x=>x.c===k),n=L.filter(x=>S.known[x.id]).length;return`<div class="row"><span>${CAT[k]}</span><span class="track"><i style="width:${100*n/L.length}%;background:var(--ok)"></i></span><span class="n">${n}/${L.length}</span></div>`}).join("");
+function renderSide(){const kn=ALL.filter(x=>S.known[x.id]).length;$("kN").textContent=kn;$("kT").textContent=ALL.length;
+ const DR=[["Family tree",QC.filter(x=>x.deck==="fam")],["Attributes",QC.filter(x=>x.deck==="attr")]];
+ $("kProg").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat(DR).map(([lb,L])=>{const n=L.filter(x=>S.known[x.id]).length;return`<div class="row"><span>${lb}</span><span class="track"><i style="width:${100*n/L.length}%;background:var(--ok)"></i></span><span class="n">${n}/${L.length}</span></div>`}).join("");
  if($("kAll").closest("details").open)renderAll();
  let a=0,c=0;for(const id in S.st){a+=S.st[id][0];c+=S.st[id][1]}
  $("tA").textContent=a;$("tP").textContent=a?Math.round(100*c/a)+"%":"–";$("tB").textContent=S.best;
- const rows=[["All",C]].concat(CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]));
+ const rows=[["All figures",C]].concat(CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]),DR);
  $("prog").innerHTML=rows.map(([l,L])=>{const s=L.filter(x=>S.seen[x.id]).length;return`<div class="row"><span>${l}</span><span class="track"><i style="width:${100*s/L.length}%"></i></span><span class="n">${s}/${L.length}</span></div>`}).join("");
  const m=Object.entries(S.st).filter(([id,s])=>BY[id]&&s[0]>s[1]).map(([id,s])=>({id,m:s[0]-s[1],a:s[0]})).sort((x,y)=>y.m-x.m||y.m/y.a-x.m/x.a).slice(0,12);
  $("most").innerHTML=m.length?m.map(o=>`<li><span>${esc(BY[o.id].n)}</span><span>missed ${o.m} of ${o.a}</span></li>`).join(""):`<li class="empty">Nothing missed yet.</li>`;
  const G=S.games.slice().reverse().slice(0,30);
- $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"} · ${g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", ")}${g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
-function renderAll(){$("kAll").innerHTML=CK.map(k=>`<h4>${CAT[k]}</h4><div class="chips">${C.filter(x=>x.c===k).slice().sort((p,q)=>p.n.localeCompare(q.n)).map(x=>`<span class="${S.known[x.id]?"k":S.st[x.id]?"x":""}">${esc(x.n)}</span>`).join("")}</div>`).join("")}
+ $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${(g.cfg.deck||"fig")!=="fig"?DECK[g.cfg.deck]:"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
+function renderAll(){$("kAll").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat([["Family tree",QC.filter(x=>x.deck==="fam")],["Attributes",QC.filter(x=>x.deck==="attr")]]).map(([lb,L])=>`<h4>${lb}</h4><div class="chips">${L.slice().sort((p,q)=>p.n.localeCompare(q.n)).map(x=>`<span class="${S.known[x.id]?"k":S.st[x.id]?"x":""}">${esc(x.n)}</span>`).join("")}</div>`).join("")}
 $("kAll").closest("details").addEventListener("toggle",e=>{if(e.target.open)renderAll()});
 let pending=null,ctxBack=null;
 function openCtx(x){const c=X[x.n];if(!c)return;ctxBack=document.activeElement;$("xNm").textContent=x.n;$("xTx").textContent=c[0];$("xSr").textContent="Sources: "+c[1];$("ctx").hidden=false;$("xCl").focus()}
@@ -1186,7 +1475,7 @@ $("rAll").onclick=()=>ask("Erase all history? This removes your total score, pas
 
 renderSide();
 if(S.cur){show("play");renderCard()}else show("setup");
-$("sub").textContent=`${C.length} figures from Greek mythology, drawn from Homer, Hesiod, Apollodorus, Ovid and the tragedians.`;
+$("sub").textContent=`${C.length} figures and ${QC.length} family and attribute cards from Greek mythology, drawn from Homer, Hesiod, Apollodorus, Ovid and the tragedians.`;
 setTimeout(connect,0);
 }
 </script>
