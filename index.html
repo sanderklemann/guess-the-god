@@ -157,9 +157,17 @@ footer{padding-block:18px 28px;font-size:14px;color:var(--soft)}
 @media(max-width:1000px){body::after{display:none}}
 </style>
 <script>
-/* Dark from 19:00 to 07:00 local time, light otherwise; checked every minute. */
-(function(){function t(){var h=new Date().getHours(),d=h>=19||h<7,r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");
-var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#24242c":"#efebe0")}
+/* Dark from 19:00 to 07:00 local time, light otherwise; checked every minute.
+   The menu button overrides this until the next scheduled switch (07:00 or 19:00). */
+var THEME_KEY="guess-the-god.theme";
+(function(){function auto(){var h=new Date().getHours();return h>=19||h<7}
+function next(){var n=new Date(),b=new Date(n);var h=n.getHours();if(h<7)b.setHours(7,0,0,0);else if(h<19)b.setHours(19,0,0,0);else{b.setDate(b.getDate()+1);b.setHours(7,0,0,0)}return b.getTime()}
+function t(){var d=auto();try{var o=JSON.parse(localStorage.getItem(THEME_KEY)||"null");if(o&&Date.now()<o.until)d=o.dark;else if(o)localStorage.removeItem(THEME_KEY)}catch(e){}
+var r=document.documentElement;r.setAttribute("data-theme",d?"dark":"light");
+var m=document.querySelector('meta[name="theme-color"]');if(m)m.setAttribute("content",d?"#24242c":"#efebe0");
+var b=document.getElementById("themeBtn");if(b){b.textContent="Dark mode: "+(d?"on":"off");b.setAttribute("aria-pressed",d?"true":"false")}}
+window.toggleTheme=function(){var d=document.documentElement.getAttribute("data-theme")!=="dark";try{localStorage.setItem(THEME_KEY,JSON.stringify({dark:d,until:next()}))}catch(e){}t()};
+window.applyTheme=t;
 t();setInterval(t,60000);document.addEventListener("visibilitychange",function(){if(!document.hidden)t()})})();
 </script>
 </head>
@@ -197,7 +205,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
    <label><input type="radio" name="len" value="50" id="l50"><span>50</span></label>
    <label><input type="radio" name="len" value="0" id="l0"><span>All</span></label></div></fieldset>
   <p class="info" id="avail"></p>
-  <div class="btns"><button class="b" id="start">Start game</button><button class="b alt" id="resume" hidden>Resume game</button><button class="b alt" id="openTot">Total score</button></div>
+  <div class="btns"><button class="b" id="start">Start game</button><button class="b alt" id="resume" hidden>Resume game</button><button class="b alt" id="openTot">Total score</button><button class="b alt" id="themeBtn" type="button" aria-pressed="false">Dark mode</button></div>
  </div>
  <div id="total" class="view panel" hidden>
   <h2>Total score</h2>
@@ -1347,6 +1355,7 @@ function startGame(p,ids){
  save();show("play");renderCard()}
 $("start").onclick=()=>{readPrefs();startGame(S.prefs)};
 $("openTot").onclick=()=>{renderSide();show("total")};
+$("themeBtn").onclick=()=>toggleTheme();applyTheme();
 $("backTot").onclick=()=>show("setup");
 $("resume").onclick=()=>{show("play");renderCard()};
 
