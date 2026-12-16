@@ -196,7 +196,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
   <h2>New game</h2>
   <fieldset><legend>Game mode</legend><div class="opts">
    <label><input type="radio" name="mode" value="normal" id="mNorm"><span>Normal: your choice of cards</span></label>
-   <label><input type="radio" name="mode" value="timed" id="mTime"><span>Atalanta's race: 3 minutes</span></label></div>
+   <label><input type="radio" name="mode" value="timed" id="mTime"><span>Atalanta's race: 2 minutes</span></label></div>
    <p class="hint" id="modeHint"></p></fieldset>
   <div id="fsNormal">
   <fieldset><legend>Card type</legend><div class="opts">
@@ -253,7 +253,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
 </section>
 <aside>
  <h3>Your record</h3>
- <div class="stats"><div><b id="tA">0</b><span>answered</span></div><div><b id="tP">–</b><span>correct</span></div><div><b id="tB">0</b><span>best streak</span></div><div><b id="tT">–</b><span>best in 3 min</span></div></div>
+ <div class="stats"><div><b id="tA">0</b><span>answered</span></div><div><b id="tP">–</b><span>correct</span></div><div><b id="tB">0</b><span>best streak</span></div><div><b id="tT">–</b><span>best in 2 min</span></div></div>
  <h3>Cards seen</h3>
  <div id="prog"></div>
  <h3>Most missed</h3>
@@ -1556,7 +1556,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY="guess-the-god.v1";
-const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{deck:"fig",cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25,mode:"normal"},bestT:0});
+const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{deck:"fig",cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25,mode:"normal"},best2:0});
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(blank(),j);if(!j.known)for(const id in S.st)if(S.st[id][1]>0)S.known[id]=1}}catch(e){}
 
@@ -1564,7 +1564,7 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(
 let cloud=null,pushQ=Promise.resolve(),pushT=0;
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(cloud){clearTimeout(pushT);pushT=setTimeout(pushProfile,1200)}}
-function profile(){return{t:S.t,known:S.known,seen:S.seen,st:S.st,best:S.best,bestT:S.bestT||0,cur:S.cur,prefs:S.prefs}}
+function profile(){return{t:S.t,known:S.known,seen:S.seen,st:S.st,best:S.best,best2:S.best2||0,cur:S.cur,prefs:S.prefs}}
 function pushProfile(){if(!cloud)return;const body=JSON.parse(JSON.stringify(profile()));
  pushQ=pushQ.then(()=>cloud.col.doc("profile").set(body)).catch(()=>{})}
 function pushGame(g){if(!cloud)return;pushQ=pushQ.then(()=>cloud.col.doc(g.id).set(JSON.parse(JSON.stringify(g)))).catch(()=>{})}
@@ -1609,10 +1609,10 @@ function renderSetup(){const p=S.prefs;
  avail();$("resume").hidden=!S.cur}
 function candidates(p){const inC=inPool(p);
  if(p.pool==="miss")return inC.filter(x=>{const s=S.st[x.id];return s&&s[0]>s[1]});return inC}
-const TIME=180000,TDK=["fig","fam","attr","art"];
+const TIME=120000,TDK=["fig","fam","attr","art"];
 function avail(){const p=S.prefs;const tm=p.mode==="timed";$("fsNormal").hidden=tm;
- $("modeHint").textContent=tm?"Multiple choice, all card types mixed: figures, family tree, attributes, pictures and art. Answer as many as you can in 3 minutes. Wrong answers cost no points, only time. Named after Atalanta, who made her suitors race her and had the losers killed (Ovid, Metamorphoses 10.560–680; Apollodorus 3.9.2).":"";
- if(tm){$("avail").textContent=S.bestT?`Your best: ${S.bestT} correct in 3 minutes.`:"No timed game played yet.";$("start").disabled=false;return}
+ $("modeHint").textContent=tm?"Multiple choice, all card types mixed: figures, family tree, attributes, pictures and art. Answer as many as you can in 2 minutes. Wrong answers cost no points, only time. Named after Atalanta, who made her suitors race her and had the losers killed (Ovid, Metamorphoses 10.560–680; Apollodorus 3.9.2).":"";
+ if(tm){$("avail").textContent=S.best2?`Your best: ${S.best2} correct in 2 minutes.`:"No timed game played yet.";$("start").disabled=false;return}
  const fig=deckOf(p)==="fig";$("fsCats").hidden=$("fsDir").hidden=!fig;$("fsPic").hidden=deckOf(p)!=="attr";$("fsSrc").hidden=deckOf(p)==="art";$("deckHint").textContent=DHINT[deckOf(p)];
  const dc=deckCards(p);SK.forEach(k=>$("sn-"+k).textContent=dc.filter(x=>x.g.includes(k)).length);
  const inC=inPool(p);const un=inC.filter(x=>!S.seen[x.id]).length;
@@ -1751,9 +1751,9 @@ const missLi=id=>{const x=BY[id];return x.deck==="fig"?`<li><b>${esc(x.n)}</b>: 
 function finish(silent){const g=S.cur;S.cur=null;
  if(g&&g.n){const miss=g.ids.filter((id,j)=>g.res[j]===0);
   const rec={id:g.id,d:Date.now(),cfg:g.cfg,n:g.n,k:g.k,total:g.ids.length,miss};let rb=0;
-  if(g.cfg.timed&&!silent&&!left(g)&&g.k>(S.bestT||0)){rb=S.bestT||0;S.bestT=g.k}S.games.push(rec);pushGame(rec);lastMiss=miss;lastDeck=g.cfg.deck||"fig";
+  if(g.cfg.timed&&!silent&&!left(g)&&g.k>(S.best2||0)){rb=S.best2||0;S.best2=g.k}S.games.push(rec);pushGame(rec);lastMiss=miss;lastDeck=g.cfg.deck||"fig";
   if(!silent){$("eScore").textContent=`${g.k} / ${g.n}`;
-   $("eInfo").textContent=g.cfg.timed?`${g.k} correct out of ${g.n} answered${left(g)?" · stopped early, so this does not count as a 3-minute score":" in 3 minutes"} · ${Math.round(100*g.k/g.n)}%.`+(S.bestT===g.k&&!left(g)?(rb?` New best, was ${rb}.`:" New best."):S.bestT?` Your best: ${S.bestT}.`:"")
+   $("eInfo").textContent=g.cfg.timed?`${g.k} correct out of ${g.n} answered${left(g)?" · stopped early, so this does not count as a 2-minute score":" in 2 minutes"} · ${Math.round(100*g.k/g.n)}%.`+(S.best2===g.k&&!left(g)?(rb?` New best, was ${rb}.`:" New best."):S.best2?` Your best: ${S.best2}.`:"")
     :`${Math.round(100*g.k/g.n)}% correct${g.n<g.ids.length?` · stopped after ${g.n} of ${g.ids.length} cards`:""}.`;
    $("eMiss").innerHTML=miss.length?`<h3>Missed this game</h3><ul class="mlist">${miss.filter(id=>BY[id]).map(missLi).join("")}</ul>`:`<p>No mistakes.</p>`;
    $("practice").hidden=!miss.length;save();renderSide();show("end");return}}
@@ -1770,13 +1770,13 @@ function renderSide(){const kn=ALL.filter(x=>S.known[x.id]).length;$("kN").textC
  $("kProg").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat(DR).map(([lb,L])=>{const n=L.filter(x=>S.known[x.id]).length;return`<div class="row"><span>${lb}</span><span class="track"><i style="width:${100*n/L.length}%;background:var(--ok)"></i></span><span class="n">${n}/${L.length}</span></div>`}).join("");
  if($("kAll").closest("details").open)renderAll();
  let a=0,c=0;for(const id in S.st){a+=S.st[id][0];c+=S.st[id][1]}
- $("tA").textContent=a;$("tP").textContent=a?Math.round(100*c/a)+"%":"–";$("tB").textContent=S.best;$("tT").textContent=S.bestT||"–";
+ $("tA").textContent=a;$("tP").textContent=a?Math.round(100*c/a)+"%":"–";$("tB").textContent=S.best;$("tT").textContent=S.best2||"–";
  const rows=[["All figures",C]].concat(CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]),DR);
  $("prog").innerHTML=rows.map(([l,L])=>{const s=L.filter(x=>S.seen[x.id]).length;return`<div class="row"><span>${l}</span><span class="track"><i style="width:${100*s/L.length}%"></i></span><span class="n">${s}/${L.length}</span></div>`}).join("");
  const m=Object.entries(S.st).filter(([id,s])=>BY[id]&&s[0]>s[1]).map(([id,s])=>({id,m:s[0]-s[1],a:s[0]})).sort((x,y)=>y.m-x.m||y.m/y.a-x.m/x.a).slice(0,12);
  $("most").innerHTML=m.length?m.map(o=>`<li><span>${esc(BY[o.id].n)}</span><span>missed ${o.m} of ${o.a}</span></li>`).join(""):`<li class="empty">Nothing missed yet.</li>`;
  const G=S.games.slice().reverse().slice(0,30);
- $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${g.cfg.timed?"Atalanta's race (3 min) · all card types":(g.cfg.deck||"fig")!=="fig"?(DECK[g.cfg.deck]||"Mixed"):"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${g.cfg.timed||(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${!g.cfg.timed&&g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
+ $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${g.cfg.timed?"Atalanta's race (2 min) · all card types":(g.cfg.deck||"fig")!=="fig"?(DECK[g.cfg.deck]||"Mixed"):"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${g.cfg.timed||(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${!g.cfg.timed&&g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
 function renderAll(){$("kAll").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat([["Family tree",QC.filter(x=>x.deck==="fam")],["Attributes",QC.filter(x=>x.deck==="attr")],["Art",QC.filter(x=>x.deck==="art")]]).map(([lb,L])=>`<h4>${lb}</h4><div class="chips">${L.slice().sort((p,q)=>p.n.localeCompare(q.n)).map(x=>`<span class="${S.known[x.id]?"k":S.st[x.id]?"x":""}">${esc(x.n)}</span>`).join("")}</div>`).join("")}
 $("kAll").closest("details").addEventListener("toggle",e=>{if(e.target.open)renderAll()});
 let pending=null,ctxBack=null;
