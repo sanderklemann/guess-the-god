@@ -75,6 +75,9 @@ legend .lnk{font-family:Dosis,system-ui,sans-serif;font-size:15px;min-height:32p
 .bar{display:flex;flex-wrap:wrap;gap:6px 18px;align-items:center;margin-bottom:14px;font-weight:500}
 .bar b{font-size:20px}
 .bar .end{margin-left:auto}
+.bar .clock{font-family:"Mate SC",Georgia,serif;font-size:24px;font-variant-numeric:tabular-nums;min-width:3.2em}
+.bar .clock.low{color:var(--bad)}
+.play-timed .card{transition-duration:0s}
 .lnk{background:none;border:0;color:inherit;text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
 .scene{perspective:1600px;max-width:640px;margin:0 auto}
 .card{display:grid;transition:transform .6s;transform-style:preserve-3d}
@@ -122,7 +125,7 @@ legend .lnk{font-family:Dosis,system-ui,sans-serif;font-size:15px;min-height:32p
 aside{background:var(--beige);color:var(--ink);border:1.5px solid var(--ink);border-radius:3px;padding:22px}
 aside h3{font-size:22px;margin:24px 0 10px;padding-bottom:6px;border-bottom:1px solid var(--sand)}
 aside h3:first-child{margin-top:0}
-.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;text-align:center}
 .stats b{display:block;font-size:30px;color:var(--taupe)}
 .stats span{font-size:14px;color:var(--soft)}
 .row{display:grid;grid-template-columns:10em minmax(0,1fr) 4.2em;gap:8px;align-items:center;font-size:15px;margin:5px 0}
@@ -191,6 +194,11 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
 <section>
  <div id="setup" class="view panel">
   <h2>New game</h2>
+  <fieldset><legend>Game mode</legend><div class="opts">
+   <label><input type="radio" name="mode" value="normal" id="mNorm"><span>Normal: your choice of cards</span></label>
+   <label><input type="radio" name="mode" value="timed" id="mTime"><span>Against the clock: 3 minutes</span></label></div>
+   <p class="hint" id="modeHint"></p></fieldset>
+  <div id="fsNormal">
   <fieldset><legend>Card type</legend><div class="opts">
    <label><input type="radio" name="deck" value="fig" id="kFig"><span>Figures <small id="nFig"></small></span></label>
    <label><input type="radio" name="deck" value="fam" id="kFam"><span>Family tree <small id="nFam"></small></span></label>
@@ -219,6 +227,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
    <label><input type="radio" name="len" value="25" id="l25"><span>25</span></label>
    <label><input type="radio" name="len" value="50" id="l50"><span>50</span></label>
    <label><input type="radio" name="len" value="0" id="l0"><span>All</span></label></div></fieldset>
+  </div>
   <p class="info" id="avail"></p>
   <div class="btns"><button class="b" id="start">Start game</button><button class="b alt" id="resume" hidden>Resume game</button><button class="b alt" id="openTot">Total score</button><button class="b alt" id="themeBtn" type="button" aria-pressed="false">Dark mode</button></div>
  </div>
@@ -244,7 +253,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
 </section>
 <aside>
  <h3>Your record</h3>
- <div class="stats"><div><b id="tA">0</b><span>answered</span></div><div><b id="tP">–</b><span>correct</span></div><div><b id="tB">0</b><span>best streak</span></div></div>
+ <div class="stats"><div><b id="tA">0</b><span>answered</span></div><div><b id="tP">–</b><span>correct</span></div><div><b id="tB">0</b><span>best streak</span></div><div><b id="tT">–</b><span>best in 3 min</span></div></div>
  <h3>Cards seen</h3>
  <div id="prog"></div>
  <h3>Most missed</h3>
@@ -1547,7 +1556,7 @@ const esc=s=>String(s).replace(/[&<>"']/g,m=>({"&":"&amp;","<":"&lt;",">":"&gt;"
 const $=id=>document.getElementById(id);
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const KEY="guess-the-god.v1";
-const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{deck:"fig",cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25}});
+const blank=()=>({t:0,known:{},seen:{},st:{},best:0,games:[],cur:null,prefs:{deck:"fig",cats:CK.slice(),srcs:SK.slice(),dir:"mix",ans:"self",pool:"unseen",len:25,mode:"normal"},bestT:0});
 let S=blank();
 try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(blank(),j);if(!j.known)for(const id in S.st)if(S.st[id][1]>0)S.known[id]=1}}catch(e){}
 
@@ -1555,7 +1564,7 @@ try{const j=JSON.parse(localStorage.getItem(KEY)||"null");if(j){S=Object.assign(
 let cloud=null,pushQ=Promise.resolve(),pushT=0;
 function save(){S.t=Date.now();try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}
  if(cloud){clearTimeout(pushT);pushT=setTimeout(pushProfile,1200)}}
-function profile(){return{t:S.t,known:S.known,seen:S.seen,st:S.st,best:S.best,cur:S.cur,prefs:S.prefs}}
+function profile(){return{t:S.t,known:S.known,seen:S.seen,st:S.st,best:S.best,bestT:S.bestT||0,cur:S.cur,prefs:S.prefs}}
 function pushProfile(){if(!cloud)return;const body=JSON.parse(JSON.stringify(profile()));
  pushQ=pushQ.then(()=>cloud.col.doc("profile").set(body)).catch(()=>{})}
 function pushGame(g){if(!cloud)return;pushQ=pushQ.then(()=>cloud.col.doc(g.id).set(JSON.parse(JSON.stringify(g)))).catch(()=>{})}
@@ -1593,14 +1602,18 @@ $("srcNone").onclick=()=>{SK.forEach(k=>$("s-"+k).checked=false);readPrefs();ava
 const inPool=p=>deckOf(p)==="art"?deckCards(p):deckCards(p).filter(x=>x.g.some(g=>(p.srcs||SK).includes(g)));
 $("fCats").innerHTML=CK.map(k=>`<label><input type="checkbox" value="${k}" id="c-${k}"><span>${CAT[k]} <small>${C.filter(x=>x.c===k).length}</small></span></label>`).join("");
 function readPrefs(){const p=S.prefs;p.cats=CK.filter(k=>$("c-"+k).checked);p.srcs=SK.filter(k=>$("s-"+k).checked);
- for(const n of["deck","pic","dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}]:checked`);if(r)p[n]=n==="len"?+r.value:r.value}}
+ for(const n of["mode","deck","pic","dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}]:checked`);if(r)p[n]=n==="len"?+r.value:r.value}}
 function renderSetup(){const p=S.prefs;
  if(!p.srcs)p.srcs=SK.slice();if(!p.deck)p.deck="fig";if(!p.pic)p.pic="all";CK.forEach(k=>$("c-"+k).checked=p.cats.includes(k));SK.forEach(k=>$("s-"+k).checked=p.srcs.includes(k));
- for(const n of["deck","pic","dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true}
+ if(!p.mode)p.mode="normal";for(const n of["mode","deck","pic","dir","ans","pool","len"]){const r=document.querySelector(`input[name=${n}][value="${p[n]}"]`);if(r)r.checked=true}
  avail();$("resume").hidden=!S.cur}
 function candidates(p){const inC=inPool(p);
  if(p.pool==="miss")return inC.filter(x=>{const s=S.st[x.id];return s&&s[0]>s[1]});return inC}
-function avail(){const p=S.prefs;const fig=deckOf(p)==="fig";$("fsCats").hidden=$("fsDir").hidden=!fig;$("fsPic").hidden=deckOf(p)!=="attr";$("fsSrc").hidden=deckOf(p)==="art";$("deckHint").textContent=DHINT[deckOf(p)];
+const TIME=180000,TDK=["fig","fam","attr","art"];
+function avail(){const p=S.prefs;const tm=p.mode==="timed";$("fsNormal").hidden=tm;
+ $("modeHint").textContent=tm?"Multiple choice, all card types mixed: figures, family tree, attributes, pictures and art. Answer as many as you can in 3 minutes. Wrong answers cost no points, only time.":"";
+ if(tm){$("avail").textContent=S.bestT?`Your best: ${S.bestT} correct in 3 minutes.`:"No timed game played yet.";$("start").disabled=false;return}
+ const fig=deckOf(p)==="fig";$("fsCats").hidden=$("fsDir").hidden=!fig;$("fsPic").hidden=deckOf(p)!=="attr";$("fsSrc").hidden=deckOf(p)==="art";$("deckHint").textContent=DHINT[deckOf(p)];
  const dc=deckCards(p);SK.forEach(k=>$("sn-"+k).textContent=dc.filter(x=>x.g.includes(k)).length);
  const inC=inPool(p);const un=inC.filter(x=>!S.seen[x.id]).length;
  const ms=candidates(Object.assign({},p,{pool:"miss"})).length;
@@ -1615,11 +1628,15 @@ function build(p){let L=p.len||Infinity,ids;
  else{const un=shuf(inC.filter(x=>!S.seen[x.id])),se=shuf(inC.filter(x=>S.seen[x.id]));
   ids=(p.len?un.concat(se).slice(0,L):(un.length?un:se)).map(x=>x.id)}
  return ids}
+function buildTimed(){const L={};for(const d of TDK){const P=ALL.filter(x=>x.deck===d);L[d]=shuf(P.filter(x=>!S.seen[x.id])).concat(shuf(P.filter(x=>S.seen[x.id])))}
+ const ids=[];while(ids.length<400){const ks=TDK.filter(d=>L[d].length);if(!ks.length)break;ids.push(L[ks[Math.random()*ks.length|0]].shift().id)}return ids}
 function startGame(p,ids){
  if(S.cur&&S.cur.n)finish(true);
- ids=ids||build(p);if(!ids.length)return;
+ const tm=!ids&&p.mode==="timed";if(tm)p=Object.assign({},p,{dir:"mix",ans:"mc",deck:"mix"});
+ ids=ids||(tm?buildTimed():build(p));if(!ids.length)return;
  S.cur={id:"g-"+Date.now(),cfg:{deck:deckOf(p),pic:p.pic,cats:p.cats.slice(),srcs:(p.srcs||SK).slice(),dir:p.dir,ans:p.ans,pool:p.pool,len:p.len},ids,
   dirs:ids.map(()=>p.dir==="mix"?(Math.random()<.5?"n":"d"):p.dir),i:0,k:0,n:0,streak:0,res:[],ph:"q",opts:null,pick:null};
+ if(tm){S.cur.cfg.timed=1;S.cur.end=Date.now()+TIME}
  save();show("play");renderCard()}
 $("start").onclick=()=>{readPrefs();startGame(S.prefs)};
 $("openTot").onclick=()=>{renderSide();show("total")};
@@ -1628,7 +1645,15 @@ $("backTot").onclick=()=>show("setup");
 $("resume").onclick=()=>{show("play");renderCard()};
 
 /* ---------- play ---------- */
-function show(v){for(const x of["setup","play","end","total"])$(x).hidden=x!==v;if(v==="setup")renderSetup()}
+function show(v){for(const x of["setup","play","end","total"])$(x).hidden=x!==v;if(v==="setup")renderSetup();
+ $("play").classList.toggle("play-timed",v==="play"&&!!(S.cur&&S.cur.cfg.timed));tick()}
+/* ---------- timer (against the clock) ---------- */
+let adv=0;
+const left=g=>Math.max(0,g.end-Date.now());
+function tick(){const g=S.cur;if(!g||!g.cfg.timed||$("play").hidden)return;const ms=left(g),s=Math.ceil(ms/1000);
+ const c=$("pos");c.className="clock"+(s<=15?" low":"");c.textContent=`${s/60|0}:${String(s%60).padStart(2,"0")}`;
+ if(!ms){clearTimeout(adv);finish()}}
+setInterval(tick,250);
 const GROUPS=new Set(["The Muses","The Moirai","The Erinyes","The Horae","The Charites","The Oneiroi","The Hecatoncheires","The Sirens","The Harpies","The Graeae","The Giants","The Stymphalian Birds","The Mares of Diomedes","The Laestrygonians","The Satyrs","The Cercopes","The Khalkotauroi","The Hesperides","The Pleiades","The Nereids","The Hyades","The Danaids","The Lotus-Eaters","The Myrmidons","The Maenads","The Spartoi","The Centaurs","Cyclopes of Hesiod","Dryads","Naiads","Griffins"]);
 const kind=x=>GROUPS.has(x.n)?"group":/ and /.test(x.n)?"duo":"one";
 function mcOpts(card,dir){const k=kind(card),gs=gSig(card.n),o=C.filter(x=>x.id!==card.id),sg=x=>gSig(x.n)===gs;
@@ -1649,11 +1674,12 @@ function qOpts(card){const k=kindA(card.a),gs=gSig(card.a),bad=new Set([card.a,.
  return shuf(pick.concat(card.a))}
 const CN=Object.fromEntries(C.map(x=>[x.n,x.c]));
 const keyOf=x=>x.deck==="fig"?x.id:x.a;
-function renderCard(){const g=S.cur;if(!g)return show("setup");
+function renderCard(){const g=S.cur;if(!g){if($("end").hidden)show("setup");return}
+ if(g.cfg.timed){const nx=BY[g.ids[g.i+1]];if(nx&&nx.art){const im=new Image();im.src=artSrc(nx.art,"crop")}}
  const x=BY[g.ids[g.i]],dir=g.dirs[g.i];
  if(!x){g.i++;return g.i<g.ids.length?renderCard():finish()}
  if(x.deck!=="fig")return renderQ(g,x);
- $("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`;$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
+ if(g.cfg.timed){if(!left(g))return finish();tick()}else{$("pos").className="";$("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`}$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
  $("fr").innerHTML=`<div class="cat">${CAT[x.c]}</div>`+(dir==="n"
   ?`<h2 class="nm">${esc(x.n)}</h2><p class="q">Who or what is this?</p>`
   :`<p class="dsc">${esc(x.d)}</p><p class="q">Name this figure.</p>`);
@@ -1661,7 +1687,7 @@ function renderCard(){const g=S.cur;if(!g)return show("setup");
   (x.f?`<p class="fact"><b>Did you know?</b>${esc(x.f)}</p>`:"")+`<p class="src">Sources: ${esc(x.s)}</p>`+(X[x.n]?`<button class="more" id="more">More context</button>`:"");
  const cd=$("card");
  if(g.ph==="q"&&cd.classList.contains("flip")){cd.style.transition="none";cd.classList.remove("flip");void cd.offsetWidth;cd.style.transition=""}
- else cd.classList.toggle("flip",g.ph!=="q");
+ else cd.classList.toggle("flip",g.ph!=="q"&&!g.cfg.timed);
  const A=$("ans");
  if(g.cfg.ans==="mc"){if(!g.opts){g.opts=mcOpts(x,dir);save()}
   A.innerHTML=g.opts.map((id,j)=>{const o=BY[id];let cl="";
@@ -1678,7 +1704,7 @@ const artImg=(w,k,alt)=>`<figure class="art ${k}"><img src="${artSrc(w,k)}" alt=
 const MUS={rm:"Rijksmuseum, Amsterdam",aic:"Art Institute of Chicago",cma:"The Cleveland Museum of Art",nga:"National Gallery of Art, Washington"};
 const artCap=w=>`<p class="wcap"><b>${esc(w.t)}</b><br>${esc(w.a)}${w.d?", "+esc(w.d):""}.${w.m?" "+esc(w.m)+".":""}<br>${(MUS[w.mu]||"The Metropolitan Museum of Art, New York")+", "+esc(w.n)+". Public domain (CC0"+(w.mu?"":", Met Open Access")+")."} <a href="${esc(w.u)}" target="_blank" rel="noopener">Museum page</a>${w.rn?"<br><i>"+esc(w.rn)+"</i>":""}</p>`;
 function renderQ(g,x){
- $("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`;$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
+ if(g.cfg.timed){if(!left(g))return finish();tick()}else{$("pos").className="";$("pos").textContent=`Card ${g.i+1} of ${g.ids.length}`}$("sc").textContent=`${g.k} / ${g.n}`;$("stk").textContent=g.streak;
  const im=x.img&&PIC[x.img],sv=c=>`<svg class="pic ${c}" viewBox="0 0 120 120" role="img" aria-label="Drawing">${im}</svg>`,w=x.art,tag=DECK[x.deck]+(im?" · picture":w&&x.deck!=="art"?" · art detail":"");
  const crop=w?artImg(w,"crop",w.cr?"Detail of a museum work":"A museum work"):"";
  $("fr").innerHTML=`<div class="cat">${tag}</div>`+(im?sv("big"):crop)+`<p class="dsc">${esc(x.q)}</p><p class="q">${x.deck==="art"?"Name the figure.":"Give the answer."}</p>`;
@@ -1689,7 +1715,7 @@ function renderQ(g,x){
   (x.note?`<p class="fact"><b>Note</b>${esc(x.note)}</p>`:"")+(x.deck==="art"?(fig&&fig.deck==="fig"?`<p class="src">Sources: ${esc(fig.s)}</p>`:""):`<p class="src">Sources: ${esc(x.s)}</p>`)+(x.deck==="art"&&X[x.a]?`<button class="more" id="more">More context</button>`:"");
  const cd=$("card");
  if(g.ph==="q"&&cd.classList.contains("flip")){cd.style.transition="none";cd.classList.remove("flip");void cd.offsetWidth;cd.style.transition=""}
- else cd.classList.toggle("flip",g.ph!=="q");
+ else cd.classList.toggle("flip",g.ph!=="q"&&!g.cfg.timed);
  const A=$("ans"),nx=`<div class="btns" style="justify-content:center"><button class="b" id="next">${g.i+1<g.ids.length?"Next card":"See result"}</button></div>`;
  if(g.cfg.ans==="mc"){if(!g.opts){g.opts=qOpts(x);save()}
   A.innerHTML=g.opts.map((a,j)=>{let cl="";if(g.ph==="d"){if(a===x.a)cl="ok";else if(a===g.pick)cl="no"}
@@ -1702,11 +1728,12 @@ function renderQ(g,x){
 function line(ok){const k=ok?"ok":"no",L=LINES[k],w=Math.random()<.45?0:1,P=L[w],bk=KEY+".lines",b=(()=>{try{return JSON.parse(localStorage.getItem(bk)||"{}")}catch(e){return{}}})(),q=k+w;
  let a=(b[q]||[]).filter(i=>i<P.length);if(!a.length){a=P.map((_,i)=>i);for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}}
  const r=P[a.pop()];b[q]=a;try{localStorage.setItem(bk,JSON.stringify(b))}catch(e){}return r}
-function verdict(g){const ok=g.res[g.i],t=g.vl||(ok?"Correct.":"Wrong.");return`<p class="verdict${t.length>34?" long":""}">${esc(t)}</p>`}
+function verdict(g){const ok=g.res[g.i],t=g.cfg.timed?(ok?"Correct.":"Wrong."):g.vl||(ok?"Correct.":"Wrong.");return`<p class="verdict${t.length>34?" long":""}">${esc(t)}</p>`}
 function judge(ok){const g=S.cur,id=g.ids[g.i];if(!g||g.ph==="d")return;
  g.res[g.i]=ok?1:0;g.vl=line(ok);g.n++;if(ok){g.k++;g.streak++}else g.streak=0;S.best=Math.max(S.best,g.streak);
- const s=S.st[id]||[0,0];S.st[id]=[s[0]+1,s[1]+(ok?1:0)];S.seen[id]=1;if(ok)S.known[id]=1;g.ph="d";save();renderCard();renderSide()}
-function next(){const g=S.cur;g.i++;g.ph="q";g.opts=null;g.pick=null;if(g.i>=g.ids.length){finish();return scrollTo(0,0)}save();renderCard();scrollTo(0,0)}
+ const s=S.st[id]||[0,0];S.st[id]=[s[0]+1,s[1]+(ok?1:0)];S.seen[id]=1;if(ok)S.known[id]=1;g.ph="d";save();renderCard();renderSide();
+ if(g.cfg.timed){clearTimeout(adv);adv=setTimeout(()=>{if(S.cur===g&&g.ph==="d")next()},ok?600:1500)}}
+function next(){const g=S.cur;clearTimeout(adv);if(g.cfg.timed&&!left(g))return finish();g.i++;g.ph="q";g.opts=null;g.pick=null;if(g.i>=g.ids.length){finish();return scrollTo(0,0)}save();renderCard();scrollTo(0,0)}
 $("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=S.cur;
  if(b.id==="rev"){g.ph="r";save();renderCard()}
  else if(b.id==="yes")judge(true);else if(b.id==="no")judge(false);else if(b.id==="next")next();
@@ -1723,9 +1750,11 @@ let lastMiss=[],lastDeck="fig";
 const missLi=id=>{const x=BY[id];return x.deck==="fig"?`<li><b>${esc(x.n)}</b>: ${esc(x.d)}</li>`:`<li>${x.img&&PIC[x.img]?`<svg class="pic xs" viewBox="0 0 120 120" aria-hidden="true">${PIC[x.img]}</svg>`:x.art?`<img class="artxs" src="${artSrc(x.art,"crop")}" alt="" loading="lazy">`:""}${esc(x.q)} <b>${esc(x.a)}</b></li>`};
 function finish(silent){const g=S.cur;S.cur=null;
  if(g&&g.n){const miss=g.ids.filter((id,j)=>g.res[j]===0);
-  const rec={id:g.id,d:Date.now(),cfg:g.cfg,n:g.n,k:g.k,total:g.ids.length,miss};S.games.push(rec);pushGame(rec);lastMiss=miss;lastDeck=g.cfg.deck||"fig";
+  const rec={id:g.id,d:Date.now(),cfg:g.cfg,n:g.n,k:g.k,total:g.ids.length,miss};let rb=0;
+  if(g.cfg.timed&&!silent&&!left(g)&&g.k>(S.bestT||0)){rb=S.bestT||0;S.bestT=g.k}S.games.push(rec);pushGame(rec);lastMiss=miss;lastDeck=g.cfg.deck||"fig";
   if(!silent){$("eScore").textContent=`${g.k} / ${g.n}`;
-   $("eInfo").textContent=`${Math.round(100*g.k/g.n)}% correct${g.n<g.ids.length?` · stopped after ${g.n} of ${g.ids.length} cards`:""}.`;
+   $("eInfo").textContent=g.cfg.timed?`${g.k} correct out of ${g.n} answered${left(g)?" · stopped early, so this does not count as a 3-minute score":" in 3 minutes"} · ${Math.round(100*g.k/g.n)}%.`+(S.bestT===g.k&&!left(g)?(rb?` New best, was ${rb}.`:" New best."):S.bestT?` Your best: ${S.bestT}.`:"")
+    :`${Math.round(100*g.k/g.n)}% correct${g.n<g.ids.length?` · stopped after ${g.n} of ${g.ids.length} cards`:""}.`;
    $("eMiss").innerHTML=miss.length?`<h3>Missed this game</h3><ul class="mlist">${miss.filter(id=>BY[id]).map(missLi).join("")}</ul>`:`<p>No mistakes.</p>`;
    $("practice").hidden=!miss.length;save();renderSide();show("end");return}}
  save();renderSide();if(!silent)show("setup")}
@@ -1741,13 +1770,13 @@ function renderSide(){const kn=ALL.filter(x=>S.known[x.id]).length;$("kN").textC
  $("kProg").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat(DR).map(([lb,L])=>{const n=L.filter(x=>S.known[x.id]).length;return`<div class="row"><span>${lb}</span><span class="track"><i style="width:${100*n/L.length}%;background:var(--ok)"></i></span><span class="n">${n}/${L.length}</span></div>`}).join("");
  if($("kAll").closest("details").open)renderAll();
  let a=0,c=0;for(const id in S.st){a+=S.st[id][0];c+=S.st[id][1]}
- $("tA").textContent=a;$("tP").textContent=a?Math.round(100*c/a)+"%":"–";$("tB").textContent=S.best;
+ $("tA").textContent=a;$("tP").textContent=a?Math.round(100*c/a)+"%":"–";$("tB").textContent=S.best;$("tT").textContent=S.bestT||"–";
  const rows=[["All figures",C]].concat(CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]),DR);
  $("prog").innerHTML=rows.map(([l,L])=>{const s=L.filter(x=>S.seen[x.id]).length;return`<div class="row"><span>${l}</span><span class="track"><i style="width:${100*s/L.length}%"></i></span><span class="n">${s}/${L.length}</span></div>`}).join("");
  const m=Object.entries(S.st).filter(([id,s])=>BY[id]&&s[0]>s[1]).map(([id,s])=>({id,m:s[0]-s[1],a:s[0]})).sort((x,y)=>y.m-x.m||y.m/y.a-x.m/x.a).slice(0,12);
  $("most").innerHTML=m.length?m.map(o=>`<li><span>${esc(BY[o.id].n)}</span><span>missed ${o.m} of ${o.a}</span></li>`).join(""):`<li class="empty">Nothing missed yet.</li>`;
  const G=S.games.slice().reverse().slice(0,30);
- $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${(g.cfg.deck||"fig")!=="fig"?DECK[g.cfg.deck]:"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
+ $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${g.cfg.timed?"Against the clock (3 min) · all card types":(g.cfg.deck||"fig")!=="fig"?(DECK[g.cfg.deck]||"Mixed"):"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${g.cfg.timed||(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${!g.cfg.timed&&g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
 function renderAll(){$("kAll").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat([["Family tree",QC.filter(x=>x.deck==="fam")],["Attributes",QC.filter(x=>x.deck==="attr")],["Art",QC.filter(x=>x.deck==="art")]]).map(([lb,L])=>`<h4>${lb}</h4><div class="chips">${L.slice().sort((p,q)=>p.n.localeCompare(q.n)).map(x=>`<span class="${S.known[x.id]?"k":S.st[x.id]?"x":""}">${esc(x.n)}</span>`).join("")}</div>`).join("")}
 $("kAll").closest("details").addEventListener("toggle",e=>{if(e.target.open)renderAll()});
 let pending=null,ctxBack=null;
