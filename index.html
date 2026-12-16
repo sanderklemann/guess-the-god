@@ -1706,7 +1706,7 @@ function verdict(g){const ok=g.res[g.i],t=g.vl||(ok?"Correct.":"Wrong.");return`
 function judge(ok){const g=S.cur,id=g.ids[g.i];if(!g||g.ph==="d")return;
  g.res[g.i]=ok?1:0;g.vl=line(ok);g.n++;if(ok){g.k++;g.streak++}else g.streak=0;S.best=Math.max(S.best,g.streak);
  const s=S.st[id]||[0,0];S.st[id]=[s[0]+1,s[1]+(ok?1:0)];S.seen[id]=1;if(ok)S.known[id]=1;g.ph="d";save();renderCard();renderSide()}
-function next(){const g=S.cur;g.i++;g.ph="q";g.opts=null;g.pick=null;if(g.i>=g.ids.length)return finish();save();renderCard()}
+function next(){const g=S.cur;g.i++;g.ph="q";g.opts=null;g.pick=null;if(g.i>=g.ids.length){finish();return scrollTo(0,0)}save();renderCard();scrollTo(0,0)}
 $("ans").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const g=S.cur;
  if(b.id==="rev"){g.ph="r";save();renderCard()}
  else if(b.id==="yes")judge(true);else if(b.id==="no")judge(false);else if(b.id==="next")next();
