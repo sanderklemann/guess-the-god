@@ -196,7 +196,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
   <h2>New game</h2>
   <fieldset><legend>Game mode</legend><div class="opts">
    <label><input type="radio" name="mode" value="normal" id="mNorm"><span>Normal: your choice of cards</span></label>
-   <label><input type="radio" name="mode" value="timed" id="mTime"><span>Against the clock: 3 minutes</span></label></div>
+   <label><input type="radio" name="mode" value="timed" id="mTime"><span>Atalanta's race: 3 minutes</span></label></div>
    <p class="hint" id="modeHint"></p></fieldset>
   <div id="fsNormal">
   <fieldset><legend>Card type</legend><div class="opts">
@@ -1611,7 +1611,7 @@ function candidates(p){const inC=inPool(p);
  if(p.pool==="miss")return inC.filter(x=>{const s=S.st[x.id];return s&&s[0]>s[1]});return inC}
 const TIME=180000,TDK=["fig","fam","attr","art"];
 function avail(){const p=S.prefs;const tm=p.mode==="timed";$("fsNormal").hidden=tm;
- $("modeHint").textContent=tm?"Multiple choice, all card types mixed: figures, family tree, attributes, pictures and art. Answer as many as you can in 3 minutes. Wrong answers cost no points, only time.":"";
+ $("modeHint").textContent=tm?"Multiple choice, all card types mixed: figures, family tree, attributes, pictures and art. Answer as many as you can in 3 minutes. Wrong answers cost no points, only time. Named after Atalanta, who made her suitors race her and had the losers killed (Ovid, Metamorphoses 10.560–680; Apollodorus 3.9.2).":"";
  if(tm){$("avail").textContent=S.bestT?`Your best: ${S.bestT} correct in 3 minutes.`:"No timed game played yet.";$("start").disabled=false;return}
  const fig=deckOf(p)==="fig";$("fsCats").hidden=$("fsDir").hidden=!fig;$("fsPic").hidden=deckOf(p)!=="attr";$("fsSrc").hidden=deckOf(p)==="art";$("deckHint").textContent=DHINT[deckOf(p)];
  const dc=deckCards(p);SK.forEach(k=>$("sn-"+k).textContent=dc.filter(x=>x.g.includes(k)).length);
@@ -1776,7 +1776,7 @@ function renderSide(){const kn=ALL.filter(x=>S.known[x.id]).length;$("kN").textC
  const m=Object.entries(S.st).filter(([id,s])=>BY[id]&&s[0]>s[1]).map(([id,s])=>({id,m:s[0]-s[1],a:s[0]})).sort((x,y)=>y.m-x.m||y.m/y.a-x.m/x.a).slice(0,12);
  $("most").innerHTML=m.length?m.map(o=>`<li><span>${esc(BY[o.id].n)}</span><span>missed ${o.m} of ${o.a}</span></li>`).join(""):`<li class="empty">Nothing missed yet.</li>`;
  const G=S.games.slice().reverse().slice(0,30);
- $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${g.cfg.timed?"Against the clock (3 min) · all card types":(g.cfg.deck||"fig")!=="fig"?(DECK[g.cfg.deck]||"Mixed"):"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${g.cfg.timed||(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${!g.cfg.timed&&g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
+ $("hist").innerHTML=G.length?G.map(g=>`<details class="g"><summary><span>${fmt(g.d)}</span><b>${g.k}/${g.n} · ${Math.round(100*g.k/g.n)}%</b></summary><p>${g.cfg.timed?"Atalanta's race (3 min) · all card types":(g.cfg.deck||"fig")!=="fig"?(DECK[g.cfg.deck]||"Mixed"):"Figures · "+DIRN[g.cfg.dir]} · ${g.cfg.ans==="mc"?"Multiple choice":"Self-check"}${g.cfg.timed||(g.cfg.deck||"fig")!=="fig"?"":" · "+(g.cfg.cats.length===CK.length?"All categories":g.cfg.cats.map(k=>CAT[k]).join(", "))}${!g.cfg.timed&&g.cfg.srcs&&g.cfg.srcs.length<SK.length?" · "+g.cfg.srcs.map(k=>SN[k]).join(", "):""}</p><p>${g.miss.length?"Missed: "+g.miss.filter(id=>BY[id]).map(id=>esc(BY[id].n)).join(", "):"No mistakes."}</p></details>`).join("")+(S.games.length>30?`<p class="empty">Showing the last 30 of ${S.games.length} games.</p>`:""):`<p class="empty">No games played yet.</p>`}
 function renderAll(){$("kAll").innerHTML=CK.map(k=>[CAT[k],C.filter(x=>x.c===k)]).concat([["Family tree",QC.filter(x=>x.deck==="fam")],["Attributes",QC.filter(x=>x.deck==="attr")],["Art",QC.filter(x=>x.deck==="art")]]).map(([lb,L])=>`<h4>${lb}</h4><div class="chips">${L.slice().sort((p,q)=>p.n.localeCompare(q.n)).map(x=>`<span class="${S.known[x.id]?"k":S.st[x.id]?"x":""}">${esc(x.n)}</span>`).join("")}</div>`).join("")}
 $("kAll").closest("details").addEventListener("toggle",e=>{if(e.target.open)renderAll()});
 let pending=null,ctxBack=null;
