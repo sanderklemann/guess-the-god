@@ -45,7 +45,6 @@ header svg{width:56px;flex:none}
 header svg .af{fill:var(--beige);stroke:var(--ink);stroke-width:3}
 header svg .al{fill:none;stroke:var(--ink)}
 header h1{font-size:clamp(34px,5.4vw,56px);color:var(--ink)}
-header p{margin:6px 0 0;color:var(--soft)}
 main{display:grid;gap:28px;padding-block:24px 40px;max-width:1240px;margin:auto}
 @media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 350px;align-items:start}}
 .view[hidden]{display:none}
@@ -168,6 +167,12 @@ details.all h4{margin:12px 0 6px;font-size:16px}
 footer{padding-block:18px 28px;font-size:14px;color:var(--soft)}
 @media(prefers-reduced-motion:reduce){.card{transition:none}}
 @media(max-width:1000px){body::after{display:none}}
+/* phones: title bar as slim as possible so the question fits on the screen */
+@media(max-width:700px),(max-height:500px){
+body>.mea:first-child{height:15px;-webkit-mask-size:15px 15px;mask-size:15px 15px}
+header{justify-content:center;padding-block:4px 2px}header svg{display:none}header h1{font-size:22px}
+main{padding-top:8px}
+.bar{gap:0 10px;margin-bottom:4px;font-size:16px}.face{min-height:230px}.ans{margin-top:12px}}
 </style>
 <script>
 /* Dark from 19:00 to 07:00 local time, light otherwise; checked every minute.
@@ -188,7 +193,7 @@ t();setInterval(t,60000);document.addEventListener("visibilitychange",function()
 <div class="mea"></div>
 <header class="band">
 <svg viewBox="0 0 100 160" aria-hidden="true"><path class="af" d="M36 6h28v7h-4c0 9 2 15 8 21 17 14 26 32 26 54 0 27-15 45-32 53l3 11H35l3-11C21 133 6 115 6 88c0-22 9-40 26-54 6-6 8-12 8-21h-4z"/><path class="al" d="M33 22C14 20 10 42 24 54M67 22c19-2 23 20 9 32" stroke-width="5"/><path class="al" d="M12 70h76M9 110h82" stroke-width="2.5"/><path class="al" d="M16 78h68M12 102h76" stroke-width="1.2"/><path class="al" d="M22 86l8 8 8-8 8 8 8-8 8 8 8-8 8 8" stroke-width="1.5"/></svg>
-<div><h1>Guess the god</h1><p id="sub">Greek mythology cards, drawn from Homer, Hesiod, Apollodorus, Ovid and the tragedians.</p></div>
+<div><h1>Guess the god</h1></div>
 </header>
 <main class="band">
 <section>
@@ -1645,7 +1650,7 @@ $("backTot").onclick=()=>show("setup");
 $("resume").onclick=()=>{show("play");renderCard()};
 
 /* ---------- play ---------- */
-function show(v){for(const x of["setup","play","end","total"])$(x).hidden=x!==v;if(v==="setup")renderSetup();
+function show(v){for(const x of["setup","play","end","total"])$(x).hidden=x!==v;scrollTo(0,0);if(v==="setup")renderSetup();
  $("play").classList.toggle("play-timed",v==="play"&&!!(S.cur&&S.cur.cfg.timed));tick()}
 /* ---------- timer (against the clock) ---------- */
 let adv=0;
@@ -1795,7 +1800,6 @@ $("rAll").onclick=()=>ask("Erase all history? This removes your total score, pas
 
 renderSide();
 if(S.cur){show("play");renderCard()}else show("setup");
-$("sub").textContent=`${C.length} figures, ${QC.filter(x=>x.deck!=="art").length} family and attribute cards and ${QC.filter(x=>x.deck==="art").length} museum works from Greek mythology, drawn from Homer, Hesiod, Apollodorus, Ovid and the tragedians.`;
 setTimeout(connect,0);
 }
 </script>
